@@ -5,25 +5,15 @@ import { business } from "@/data/demo-data";
 import { activeProfile } from "@/data/restaurant";
 import { Card, PageHeader } from "@/components/bits";
 import { useStore } from "@/lib/store";
-import { MessageCircle } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { TillUpload } from "@/components/till-upload";
 
 export function ProfileScreen() {
-  const store = useStore();
   return (
-    <div className="rise grid gap-6">
-      <PageHeader kicker="Profile" title={business.name} lede="Account, the feeds Calon reads, and the plan." />
-      <button
-        type="button"
-        onClick={() => store.setChat(true)}
-        className="inline-flex h-11 items-center justify-center gap-2 justify-self-start rounded-full bg-saffron px-4 font-semibold text-saffron-ink"
-      >
-        <MessageCircle className="size-5" aria-hidden="true" />
-        Ask Calon
-      </button>
+    <div className="rise stagger grid gap-6">
+      <PageHeader kicker="Profile" title={business.name} lede="Your details, what Calon reads, and your plan." />
       <Account />
-      <TillUpload />
       <Connectors />
       <Plan />
     </div>
@@ -86,6 +76,7 @@ function Connectors() {
   const store = useStore();
   const [open, setOpen] = useState<Connector | null>(null);
   const [local, setLocal] = useState<Record<string, ConnectorStatus>>({});
+  const [expanded, setExpanded] = useState(false);
   function statusOf(item: Connector): ConnectorStatus {
     if (item.source) return store.sources[item.source] ? "Connected" : "Not connected";
     return local[item.id] ?? item.status;
@@ -97,8 +88,22 @@ function Connectors() {
   }
   return (
     <section className="grid gap-2" id="connectors">
-      <h2 className="font-serif text-3xl text-[#F4EEE1]">Connectors</h2>
-      <ul className="grid gap-2">
+      <button
+        type="button"
+        aria-expanded={expanded}
+        onClick={() => setExpanded((value) => !value)}
+        className="flex min-h-12 items-center justify-between gap-3 rounded-card border border-[#2A5A44] bg-[#12301F] px-4 text-left text-[#F4EEE1]"
+      >
+        <span>
+          <span className="block font-serif text-2xl">Connections</span>
+          <span className="block text-[0.8rem] text-[#E7DCC8]">
+            {connectors.filter((item) => statusOf(item) === "Connected").length} of {connectors.length} connected
+          </span>
+        </span>
+        <ChevronDown className={`size-5 shrink-0 motion-safe:transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden="true" />
+      </button>
+      {expanded ? <TillUpload /> : null}
+      <ul className={`${expanded ? "step-in grid" : "hidden"} gap-2`}>
         {connectors.map((item) => {
           const status = statusOf(item);
           return (

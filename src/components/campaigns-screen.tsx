@@ -1,6 +1,6 @@
 "use client";
 
-import { business, statusLabel, type CampaignStatus } from "@/data/demo-data";
+import { statusLabel, type CampaignStatus } from "@/data/demo-data";
 import { builderChannels, builderSteps } from "@/data/builder-channels";
 import { plans } from "@/data/account";
 import { Card, EmptyState, PageHeader, Pill, PrimaryButton } from "@/components/bits";
@@ -10,6 +10,7 @@ import { generateCampaignCopy } from "@/lib/campaign-copy";
 import { campaignCatalog, sourceFor, type CampaignSource } from "@/lib/campaign-source";
 import type { Campaign } from "@/lib/channels";
 import { useStore } from "@/lib/store";
+import { BuilderPortal } from "@/components/builder-portal";
 import { useState } from "react";
 import { brand } from "@/data/brands";
 
@@ -17,6 +18,7 @@ const filters = ["draft", "team", "scheduled", "live", "done"] as const;
 
 export function CampaignsScreen() {
   const store = useStore();
+  const [portal, setPortal] = useState(false);
   if (store.upgradePrompt) return <UpgradePrompt />;
   const open = store.campaigns.find((item) => item.id === store.openCampaignId);
   if (open) return <Builder campaign={open} />;
@@ -37,28 +39,18 @@ export function CampaignsScreen() {
       }));
       return;
     }
-    const id = `blank-${Date.now()}`;
-    store.openOrCreate(id, () => ({
-      id,
-      title: "",
-      status: "draft",
-      audience: business.audiences[0],
-      timing: "",
-      fromScratch: true,
-      builderStep: 1,
-      channels: Object.fromEntries(builderChannels.map((channel) => [channel.id, { included: false, fields: {} }])),
-      variants: [{ id: "a", label: "Straight", body: "" }],
-    }));
+    setPortal(true);
   }
 
   return (
     <div className="rise grid min-w-0 gap-4">
-      <PageHeader kicker="Campaigns" title="Nothing goes out until you say so" lede="Pick a source, choose channels, then approve. Nothing is sent until you tap Approve." />
+      {portal ? <BuilderPortal onClose={() => setPortal(false)} /> : null}
+      <PageHeader kicker="Campaigns" title="Nothing goes out until you say so" lede="Pick a goal, choose where it goes, then approve. Nothing posts until you approve it." />
       <button type="button" onClick={blank} className="w-full text-left">
         <Card className="border-saffron p-5 transition hover:bg-surface-2">
           <p className="text-[0.8rem] font-medium tracking-wide text-saffron uppercase">New</p>
           <h2 className="mt-1 font-serif text-3xl">Start a campaign</h2>
-          <p className="mt-1 text-mist">Pick an opportunity first. The builder is on Pro.</p>
+          <p className="mt-1 text-mist">Seven short steps. The builder is on Pro.</p>
         </Card>
       </button>
       <div className="flex min-w-0 gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Campaign status">

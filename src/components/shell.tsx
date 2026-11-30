@@ -5,7 +5,7 @@ import { business, productName, reviews } from "@/data/demo-data";
 import { tabFor } from "@/lib/history";
 import { useStore, type Screen } from "@/lib/store";
 import { cn } from "cn";
-import { Bell, ChevronLeft, House, Megaphone, MessageCircle, UserRound, LayoutGrid, LogOut } from "lucide-react";
+import { Bell, ChevronLeft, House, Megaphone, MessageCircle, UserRound, LayoutGrid, LogOut, Radar } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { workspace } from "@/data/live";
 import { dataLabel } from "@/engine/provenance";
@@ -13,6 +13,7 @@ import { dataLabel } from "@/engine/provenance";
 const nav: { id: Screen; label: string; icon: typeof House }[] = [
   { id: "home", label: "Home", icon: House },
   { id: "opportunities", label: "Opportunities", icon: LayoutGrid },
+  { id: "rivals", label: "Rivals", icon: Radar },
   { id: "campaigns", label: "Campaigns", icon: Megaphone },
   { id: "profile", label: "Profile", icon: UserRound },
 ];
@@ -28,9 +29,9 @@ export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => {
     const section =
       store.section === "aeo"
-        ? "AEO/GEO"
+        ? "AI answers"
         : store.section === "seo"
-          ? "SEO"
+          ? "Google search"
           : store.screen === "sales"
             ? "Sales"
             : store.screen === "visibility"
@@ -41,6 +42,7 @@ export function Shell({ children }: { children: ReactNode }) {
     const names: Record<string, string> = {
       home: "Home",
       opportunities: "Opportunities",
+      rivals: "Rivals",
       campaigns: "Campaigns",
       profile: "Profile",
       reviews: "Reviews",
@@ -171,7 +173,7 @@ export function Shell({ children }: { children: ReactNode }) {
           Ask {productName}
         </button>
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-navy-2 lg:hidden">
-          <nav className="grid grid-cols-4" aria-label="Primary">
+          <nav className="grid grid-cols-5" aria-label="Primary">
             {nav.map((item) => {
               const Icon = item.icon;
               const current = tabFor(store.screen) === item.id;

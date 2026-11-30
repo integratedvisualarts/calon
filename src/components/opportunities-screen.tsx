@@ -11,6 +11,7 @@ import {
   OpportunityType,
 } from "@/data/opportunities";
 import { Card, PageHeader } from "@/components/bits";
+import { watchedRivals } from "@/data/rivals";
 import { useStore } from "@/lib/store";
 
 const typeBlurb: Record<OpportunityType, string> = {
@@ -49,11 +50,19 @@ export function OpportunitiesScreen() {
       source: typeSource[type],
       onOpen: () => store.openSection("insights", typeSlug(type)),
     })),
+    {
+      id: "rivals",
+      title: "Rivals",
+      score: "Changes and moves, no scores.",
+      count: `${watchedRivals.length} watched`,
+      source: "Data from: their public pages and Google reviews (sample).",
+      onOpen: () => store.go("rivals"),
+    },
   ];
   return (
     <div className="rise grid gap-4">
-      <PageHeader kicker="Opportunities" title="Places to act" lede="Each one names its source. The button on a cue opens a campaign, still unsent." />
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <PageHeader kicker="Opportunities" title="Places to act" lede="Each one names its source. Tap a place to act. Nothing posts until you approve it." />
+      <ul className="stagger grid gap-3 sm:grid-cols-2">
         {cards.map((card) => (
           <li key={card.id}>
             <button type="button" onClick={card.onOpen} className="h-full w-full text-left">

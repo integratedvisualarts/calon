@@ -1,6 +1,6 @@
 import { typeFromSlug, typeSlug, typeTitle, type OpportunityType } from "@/data/opportunities";
 
-export type Screen = "home" | "opportunities" | "visibility" | "insights" | "campaigns" | "reviews" | "profile" | "sales";
+export type Screen = "home" | "rivals" | "opportunities" | "visibility" | "insights" | "campaigns" | "reviews" | "profile" | "sales";
 
 export type View = {
   screen: Screen;
@@ -11,10 +11,11 @@ export type View = {
   notFound: boolean;
 };
 
-const screens: Screen[] = ["home", "opportunities", "visibility", "insights", "campaigns", "reviews", "profile", "sales"];
+const screens: Screen[] = ["home", "rivals", "opportunities", "visibility", "insights", "campaigns", "reviews", "profile", "sales"];
 
 export const screenLabel: Record<Screen, string> = {
   home: "Home",
+  rivals: "Rivals",
   opportunities: "Opportunities",
   visibility: "Visibility",
   insights: "Opportunities",
@@ -34,7 +35,7 @@ export function viewUrl(view: View) {
   if (view.screen === "campaigns" && view.openCampaignId) {
     return `/campaigns/${encodeURIComponent(view.openCampaignId)}`;
   }
-  if (view.screen === "visibility" && (view.section === "aeo" || view.section === "seo")) {
+  if (view.screen === "visibility" && (view.section === "aeo" || view.section === "seo" || view.section === "keywords")) {
     return `/opportunities/visibility/${view.section}`;
   }
   if (view.screen === "visibility") return "/opportunities/visibility";
@@ -50,8 +51,9 @@ export function labelFor(view: View | undefined) {
   if (view.notFound) return "Home";
   if (view.chatOpen) return "Ask Calon";
   if (view.openCampaignId) return "Campaigns";
-  if (view.screen === "visibility" && view.section === "aeo") return "AEO/GEO";
-  if (view.screen === "visibility" && view.section === "seo") return "SEO";
+  if (view.screen === "visibility" && view.section === "aeo") return "AI answers";
+  if (view.screen === "visibility" && view.section === "seo") return "Google search";
+  if (view.screen === "visibility" && view.section === "keywords") return "Keywords";
   if (view.screen === "visibility") return "Visibility";
   if (view.screen === "sales") return "Sales";
   if (view.screen === "insights" && view.section) {
@@ -63,8 +65,8 @@ export function labelFor(view: View | undefined) {
 }
 
 /** Tab that should look selected. Visibility, sales and the old insight routes sit under Opportunities. */
-export function tabFor(screen: Screen): "home" | "opportunities" | "campaigns" | "profile" {
-  if (screen === "home" || screen === "campaigns" || screen === "profile") return screen;
+export function tabFor(screen: Screen): "home" | "rivals" | "opportunities" | "campaigns" | "profile" {
+  if (screen === "home" || screen === "rivals" || screen === "campaigns" || screen === "profile") return screen;
   return "opportunities";
 }
 
@@ -92,7 +94,7 @@ export function parseLocation(pathname: string): View {
   }
   if (parts[0] === "opportunities" && parts.length === 1) return blank({ screen: "opportunities" });
   if (parts[0] === "opportunities" && parts[1] === "visibility" && parts.length === 2) return blank({ screen: "visibility" });
-  if (parts[0] === "opportunities" && parts[1] === "visibility" && parts.length === 3 && (parts[2] === "aeo" || parts[2] === "seo")) {
+  if (parts[0] === "opportunities" && parts[1] === "visibility" && parts.length === 3 && (parts[2] === "aeo" || parts[2] === "seo" || parts[2] === "keywords")) {
     return blank({ screen: "visibility", section: parts[2] });
   }
   if (parts[0] === "opportunities" && parts[1] === "sales" && parts.length === 2) return blank({ screen: "sales" });
@@ -100,7 +102,7 @@ export function parseLocation(pathname: string): View {
     return blank({ screen: "insights", section: typeSection(parts[1]) });
   }
   if (parts[0] === "visibility" && parts.length === 1) return blank({ screen: "visibility" });
-  if (parts[0] === "visibility" && parts.length === 2 && (parts[1] === "aeo" || parts[1] === "seo")) {
+  if (parts[0] === "visibility" && parts.length === 2 && (parts[1] === "aeo" || parts[1] === "seo" || parts[1] === "keywords")) {
     return blank({ screen: "visibility", section: parts[1] });
   }
   if (parts[0] === "insights" && parts.length === 1) return blank({ screen: "opportunities" });

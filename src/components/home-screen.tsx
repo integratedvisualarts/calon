@@ -1,26 +1,21 @@
 "use client";
 
 import { business, sales, visibility } from "@/data/demo-data";
+import { salesOpportunities, salesSnapshot } from "@/data/sales-opportunities";
+import { watchedRivals } from "@/data/rivals";
+import { rivalMoveDraft } from "@/lib/rival-moves";
 import { actionLabel, homeOpportunities, seeAllLabel, typeSlug, type Opportunity } from "@/data/opportunities";
-import { visibilityIndex } from "@/data/visibility-tracks";
+import { visibilityCopy, visibilityIndex } from "@/data/visibility-tracks";
 import { activeProfile } from "@/data/restaurant";
-import { Card, CardSkeleton, EmptyState, PageHeader, mentionTone, usePause } from "@/components/bits";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Card, CardSkeleton, EmptyState, PageHeader, usePause } from "@/components/bits";
 import { useStore } from "@/lib/store";
-import { brand } from "@/data/brands";
-import { hhmm } from "@/engine/dates";
-import { workspace } from "@/data/live";
-import { engineCards } from "@/lib/visibility-cards";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-
-const competitors = brand.rivals;
 
 export function HomeScreen() {
   const store = useStore();
   const pause = usePause("home");
   const [text, setText] = useState("");
-  const [rivalsOpen, setRivalsOpen] = useState(false);
   if (!store.sources.google) {
     return (
       <EmptyState
@@ -35,8 +30,9 @@ export function HomeScreen() {
     );
   }
   const score = visibility.ai;
-  const engines = engineCards("ai").slice(0, 3);
   const slides = homeOpportunities(activeProfile);
+  const top = slides[0];
+  const rival = watchedRivals[0];
   function launch(item: Opportunity) {
     const seed = item.campaign;
     store.openOrCreate(seed.id, () => ({
@@ -49,94 +45,119 @@ export function HomeScreen() {
       variants: seed.variants.map((variant) => ({ ...variant })),
     }));
   }
+  const cues: Cue[] = [
+    {
+      id: "cue-visibility",
+      chip: "Visibility · Being found",
+      line: "Show up when people ask AI and Google",
+      metric: `${visibilityIndex.total}/100`,
+      why: visibilityCopy.topAeo || "Fixes that make you easier to find.",
+      fit: "Data from: AI engines, your website and Search Console.",
+      action: "See the fixes",
+      seeAll: "See all visibility",
+      onClick: () => store.openSection("visibility", null),
+      onSeeAll: () => store.openSection("visibility", null),
+    },
+    ...(salesOpportunities[0]
+      ? [
+          {
+            id: "cue-sales",
+            chip: "Sales · Quiet slot",
+            line: salesOpportunities[0].title,
+            metric: salesOpportunities[0].metric,
+            why: salesOpportunities[0].insight,
+            fit: salesSnapshot.source,
+            action: salesOpportunities[0].actionLabel,
+            seeAll: "See all sales",
+            onClick: () => {
+              const seed = salesOpportunities[0];
+              store.openOrCreate(`sales-${seed.id}`, () => ({
+                id: `sales-${seed.id}`,
+                title: seed.title,
+                actionLabel: seed.actionLabel,
+                status: "draft",
+                audience: seed.audience,
+                timing: seed.timing,
+                variants: seed.variants.map((variant) => ({ ...variant })),
+              }));
+            },
+            onSeeAll: () => store.go("sales"),
+          } satisfies Cue,
+        ]
+      : []),
+    ...slides.map((item) => ({
+      id: item.id,
+      chip: `${item.type} · ${item.subtype}`,
+      line: item.title,
+      metric: item.metric,
+      why: item.insight,
+      fit: item.fitReason,
+      action: actionLabel(item),
+      seeAll: seeAllLabel(item.type),
+      lead: item.type === "Festival",
+      onClick: () => launch(item),
+      onSeeAll: () => store.openSection("insights", typeSlug(item.type)),
+    })),
+    ...(rival
+      ? [
+          {
+            id: "cue-rivals",
+            chip: "Rivals · Sample",
+            line: `${rival.name}: ${rival.change.toLowerCase()}`,
+            metric: rival.seen,
+            why: `Source: ${rival.source}.`,
+            fit: "Sample until your listing is connected.",
+            action: rival.move,
+            seeAll: "See all rivals",
+            onClick: () => {
+              const draft = rivalMoveDraft(rival);
+              store.openOrCreate(draft.id, () => draft);
+            },
+            onSeeAll: () => store.go("rivals"),
+          } satisfies Cue,
+        ]
+      : []),
+  ];
   return (
     <div className="rise grid w-full min-w-0 grid-cols-1 gap-4">
       <PageHeader kicker={business.freshness} title={business.greeting} lede={business.lede} />
       {pause ? <CardSkeleton /> : null}
       {pause ? null : (
       <>
-      <Card className="grid min-w-0 gap-2 overflow-hidden p-4">
-        <div className="flex items-center gap-2">
+      {/* Watching: dark green. Visibility first. */}
+      <section className="grid min-w-0 gap-3 overflow-hidden rounded-card border border-[#2A5A44] bg-[#12301F] p-4 text-[#F4EEE1]" aria-label="Visibility">
+        <div className="flex items-center gap-3">
           <GoldScore score={score.score} />
           <div className="min-w-0">
-            <p className="text-[0.75rem] font-medium tracking-wide text-[#7A5E28] uppercase">Visibility</p>
-            <p className="font-serif text-2xl leading-tight text-[#2B2B2B]">{score.label}</p>
-            <p className="text-[#1F4D3A]">{score.deltaText}</p>
+            <p className="text-[0.75rem] font-medium tracking-wide text-[#C4A15A] uppercase">Found by AI and Google</p>
+            <p className="font-serif text-2xl leading-tight">{score.label}</p>
+            <p className="text-[0.9rem] text-[#E7DCC8]">{score.deltaText}</p>
           </div>
         </div>
-        <div className="grid min-w-0 grid-cols-3 items-stretch gap-2">
-          {engines.map((card) => {
-            const tone = mentionTone(card.mention);
-            return (
-              <button
-                key={card.id}
-                type="button"
-                onClick={() => store.openSection("visibility", "aeo")}
-                className="flex h-full min-h-28 min-w-0 flex-col gap-2 rounded-xl bg-navy-2 p-2 text-left transition hover:border-saffron motion-safe:active:scale-[0.99]"
-              >
-                <span className="text-[0.62rem] font-medium tracking-wide text-[#C4A15A] uppercase">AEO</span>
-                <span className="truncate text-[0.75rem] leading-4 font-medium text-[#F4EEE1]">{card.engine}</span>
-                <span
-                  className={`w-fit rounded-full px-1.5 text-[0.62rem] leading-4 font-medium uppercase ${
-                    card.mention === "ranked"
-                      ? "bg-[#1F4D3A] text-[#D7E7D4]"
-                      : card.mention === "mentioned"
-                        ? "bg-[#C4A15A]/25 text-[#F4EEE1]"
-                        : "bg-[#8C4034] text-[#F4EEE1]"
-                  }`}
-                >
-                  {tone.label}
-                </span>
-                <span className="min-h-8 text-[0.8rem] leading-4 font-semibold text-[#F4EEE1]">{card.note}</span>
-                <span className="mt-auto text-[0.7rem] leading-4 text-[#E7DCC8]">{tone.label}</span>
-              </button>
-            );
-          })}
-        </div>
         <div className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => store.openSection("visibility", "aeo")} className="grid h-14 rounded-xl bg-navy-2 px-2 py-1 text-left">
-            <span className="text-[0.68rem] font-medium tracking-wide text-[#C4A15A] uppercase">AEO</span>
-            <span className="font-serif text-xl leading-none text-[#F4EEE1]">{visibilityIndex.aeo}</span>
+          <button type="button" onClick={() => store.openSection("visibility", "aeo")} className="grid gap-0.5 rounded-xl bg-[#0B2219] px-3 py-2 text-left motion-safe:transition motion-safe:active:scale-[0.98]">
+            <span className="text-[0.68rem] font-medium tracking-wide text-[#C4A15A] uppercase">AI answers</span>
+            <span className="font-serif text-3xl leading-none">{visibilityIndex.aeo}</span>
           </button>
-          <button type="button" onClick={() => store.openSection("visibility", "seo")} className="grid h-14 rounded-xl bg-navy-2 px-2 py-1 text-left">
-            <span className="text-[0.68rem] font-medium tracking-wide text-[#C4A15A] uppercase">SEO</span>
-            <span className="font-serif text-xl leading-none text-[#F4EEE1]">{visibilityIndex.seo}</span>
+          <button type="button" onClick={() => store.openSection("visibility", "seo")} className="grid gap-0.5 rounded-xl bg-[#0B2219] px-3 py-2 text-left motion-safe:transition motion-safe:active:scale-[0.98]">
+            <span className="text-[0.68rem] font-medium tracking-wide text-[#C4A15A] uppercase">Google search</span>
+            <span className="font-serif text-3xl leading-none">{visibilityIndex.seo}</span>
           </button>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <button type="button" onClick={() => store.openSection("visibility", null)} className="h-11 rounded-full bg-saffron px-2 text-[0.9rem] font-semibold text-saffron-ink">
-            Improve score
+            See the fixes
           </button>
-          <button type="button" onClick={() => setRivalsOpen(true)} className="h-11 rounded-full border border-[#1F4D3A] px-2 text-[0.9rem] font-semibold text-[#1F4D3A]">
-            Competitors
+          <button type="button" onClick={() => store.openSection("visibility", "keywords")} className="h-11 rounded-full border border-[#C4A15A] px-2 text-[0.9rem] font-semibold text-[#F4EEE1]">
+            Keywords
           </button>
         </div>
-      </Card>
-      <CompetitorSheet
-        open={rivalsOpen}
-        onOpenChange={setRivalsOpen}
-        onTarget={(rival) => {
-          setRivalsOpen(false);
-          store.openOrCreate(`opp-rival-${rival.id}`, () => ({
-            id: `opp-rival-${rival.id}`,
-            title: `Target “${rival.term}”`,
-            actionLabel: "Target this term",
-            status: "draft",
-            audience: "People searching nearby",
-            timing: "Thursday 11:00",
-            variants: [
-              { id: "a", label: "Straight", body: `${brand.nameAndPlace}. For “${rival.term}”: ${brand.signatureWords}, dinner until ${hhmm(workspace.hours.dinner.close)}. Reply to book.` },
-              { id: "b", label: "Warmer", body: `Looking for ${rival.term}? We’re on ${brand.place}. ${brand.signaturePair} are on. Reply and we’ll hold a table.` },
-              { id: "c", label: "Shorter", body: `${rival.term}. ${workspace.name}, ${brand.place}. ${brand.signatureWords}. Reply to book.` },
-            ],
-          }));
-        }}
-      />
+      </section>
+      {/* Doing: cream. Takings, then one thing to do. */}
       <button type="button" onClick={() => store.go("sales")} className="text-left">
         <Card className="grid gap-2 p-5 transition hover:border-saffron">
-          <p className="text-[0.8rem] font-medium tracking-wide text-saffron uppercase">Till pulse</p>
+          <p className="text-[0.8rem] font-medium tracking-wide text-saffron uppercase">Takings</p>
           <p className="font-serif text-4xl leading-none">{sales.yesterday}</p>
-          <p className="text-[0.8rem] text-mist">Today so far</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {business.kpis.map((kpi) => (
               <div key={kpi.id} className="rounded-xl bg-navy-2 px-3 py-2">
@@ -146,44 +167,45 @@ export function HomeScreen() {
               </div>
             ))}
           </div>
-          <div className="grid grid-cols-3 items-end gap-2 text-[0.68rem] leading-tight text-[#5C564C]">
-            <p>
-              <span className="block font-medium text-[#1F4D3A]">{business.pulse.vsLabel}</span>
-              {business.pulse.vsLine}
-            </p>
-            <div>
-              <div className="flex h-2 overflow-hidden rounded-full" aria-hidden="true">
-                <div className="h-full bg-[#1F4D3A]" style={{ width: `${business.pulse.dinePct}%` }} />
-                <div className="h-full bg-[#C4A15A]" style={{ width: `${business.pulse.deliveryPct}%` }} />
-              </div>
-              <p className="mt-1">Dine {business.pulse.dinePct} · Delivery {business.pulse.deliveryPct}</p>
-            </div>
-            <p>
-              <span className="block font-medium text-[#2B2B2B]">Booked {business.pulse.booked}</span>
-              Walk-in {business.pulse.walkIn}
-            </p>
-          </div>
           <p className="text-[0.8rem] text-faint">{business.pulse.sync}</p>
         </Card>
       </button>
-      <InsightCarousel
-        cards={slides.map((item) => ({
-          id: item.id,
-          chip: `${item.type} · ${item.subtype}`,
-          line: item.title,
-          metric: item.metric,
-          why: item.insight,
-          fit: item.fitReason,
-          action: actionLabel(item),
-          seeAll: seeAllLabel(item.type),
-          lead: item.type === "Festival",
-          onClick: () => launch(item),
-          onSeeAll: () => {
-            sessionStorage.setItem("calon-home-slide", String(slides.findIndex((slide) => slide.id === item.id)));
-            store.openSection("insights", typeSlug(item.type));
-          },
-        }))}
-      />
+      {top ? (
+        <Card className="grid gap-1 border-[#C4A15A] p-4 text-[#2B2B2B]">
+          <p className="text-[0.75rem] font-medium tracking-wide text-[#7A5E28] uppercase">One thing to do</p>
+          <p className="font-serif text-xl leading-tight">{top.title}</p>
+          <p className="text-[0.85rem] text-[#5C564C]">{top.metric}</p>
+          <button
+            type="button"
+            onClick={() => launch(top)}
+            className="mt-1 h-11 rounded-full bg-saffron font-semibold text-saffron-ink motion-safe:transition motion-safe:active:scale-[0.98]"
+          >
+            {actionLabel(top)}
+          </button>
+        </Card>
+      ) : null}
+      {/* Watching: dark green. One rival change. */}
+      {rival ? (
+        <button type="button" onClick={() => store.go("rivals")} className="text-left">
+          <section className="grid gap-1 rounded-card border border-[#2A5A44] bg-[#12301F] p-4 text-[#F4EEE1] transition hover:border-[#C4A15A]" aria-label="Rivals">
+            <p className="text-[0.75rem] font-medium tracking-wide text-[#C4A15A] uppercase">Rivals · Sample</p>
+            <p className="font-serif text-xl leading-tight">
+              {rival.name}: {rival.change.toLowerCase()}
+            </p>
+            <p className="text-[0.8rem] text-[#E7DCC8]">
+              {rival.source} · {rival.seen}
+            </p>
+            <p className="mt-1 text-[0.9rem] font-semibold text-[#C4A15A]">See your rivals →</p>
+          </section>
+        </button>
+      ) : null}
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 className="font-serif text-2xl text-[#F4EEE1]">Places to act</h2>
+        <button type="button" onClick={() => store.go("opportunities")} className="min-h-11 font-semibold text-[#C4A15A]">
+          See all →
+        </button>
+      </div>
+      <InsightCarousel cards={cues} />
       <form
         className="flex h-12 items-center gap-2 rounded-full border border-line bg-navy-2 pr-1 pl-4"
         onSubmit={(event) => {
@@ -210,56 +232,6 @@ export function HomeScreen() {
       </>
       )}
     </div>
-  );
-}
-
-type Rival = (typeof competitors)[number];
-
-function CompetitorSheet({
-  open,
-  onOpenChange,
-  onTarget,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onTarget: (rival: Rival) => void;
-}) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[min(85vh,40rem)] overflow-y-auto bg-[#F4EEE1] text-[#2B2B2B] max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-0 max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-t-3xl max-sm:rounded-b-none sm:max-w-lg">
-        <DialogTitle className="pr-8 font-serif text-2xl text-[#2B2B2B]">Nearby competitors</DialogTitle>
-        <DialogDescription className="text-[#5C564C]">
-          Compared with your score of {visibilityIndex.total}. Their edge is on-page markup. A guest post would close the AEO gap.
-        </DialogDescription>
-        <ul className="grid gap-2">
-          {competitors.map((rival) => {
-            const delta = rival.score - visibilityIndex.total;
-            return (
-              <li key={rival.id} className="grid gap-1 rounded-xl bg-[#E7DFD0] p-3">
-                <div className="flex items-baseline justify-between gap-2">
-                  <p className="font-medium">{rival.name}</p>
-                  <p className="text-[0.75rem] text-[#5C564C]">{rival.miles} miles</p>
-                </div>
-                <p className="text-[0.85rem]">
-                  Score {rival.score}{" "}
-                  <span className="text-[#7A5E28]">
-                    {delta > 0 ? `+${delta}` : delta} vs {visibilityIndex.total}
-                  </span>
-                </p>
-                <p className="text-[0.85rem]">“{rival.term}”</p>
-                <p className="text-[0.8rem] text-[#5C564C]">
-                  {rival.rating} · {rival.reviews} reviews
-                </p>
-                <p className="text-[0.85rem]">{rival.gap}</p>
-                <button type="button" onClick={() => onTarget(rival)} className="mt-1 h-10 rounded-full bg-[#1F4D3A] font-semibold text-[#F4EEE1]">
-                  Target this term
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </DialogContent>
-    </Dialog>
   );
 }
 
@@ -419,7 +391,7 @@ function InsightCarousel({ cards }: { cards: Cue[] }) {
       <div className="flex justify-center gap-1" role="tablist" aria-label="Insight cards">
         {cards.map((card, i) => (
           <button
-            key={card.chip}
+            key={card.id}
             type="button"
             role="tab"
             aria-selected={i === index}

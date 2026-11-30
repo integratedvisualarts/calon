@@ -154,6 +154,8 @@ type Api = State & {
   noteShot: (id: string, shotId: string, note: string) => void;
   leadShot: (id: string, shotId: string) => void;
   removeShot: (id: string, shotId: string) => void;
+  /** Adds a campaign without opening it. Used by the builder portal. */
+  addCampaign: (campaign: Campaign) => void;
   openOrCreate: (id: string, factory: () => Omit<Campaign, "selectedVariant"> & { variants: Variant[] }) => void;
   sendToTeam: (id: string, brief: { goal: string; budget: string; deadline: string; notes: string }) => void;
   setPlan: (plan: "plus" | "pro") => void;
@@ -374,6 +376,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             item.id === id ? { ...item, shots: (item.shots ?? []).filter((shot) => shot.id !== shotId) } : item,
           ),
         })),
+      addCampaign: (campaign) =>
+        setState((current) =>
+          current.campaigns.some((item) => item.id === campaign.id)
+            ? current
+            : { ...current, campaigns: [campaign, ...current.campaigns], log: pushLog(current, "Draft started", `“${campaign.title}”. Nothing has been posted.`) },
+        ),
       openOrCreate: (id, factory) =>
         setState((current) => {
           if (current.plan === "plus") {

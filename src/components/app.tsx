@@ -7,6 +7,7 @@ import { HomeScreen } from "@/components/home-screen";
 import { OpportunitiesScreen } from "@/components/opportunities-screen";
 import { InsightsScreen } from "@/components/insights-screen";
 import { ProfileScreen } from "@/components/profile-screen";
+import { RivalsScreen } from "@/components/rivals-screen";
 import { ReviewsScreen } from "@/components/reviews-screen";
 import { SalesScreen } from "@/components/sales-screen";
 import { Shell } from "@/components/shell";
@@ -48,6 +49,7 @@ function Workspace() {
   return (
     <Shell>
       {store.screen === "home" ? <HomeScreen /> : null}
+      {store.screen === "rivals" ? <RivalsScreen /> : null}
       {store.screen === "opportunities" ? <OpportunitiesScreen /> : null}
       {store.screen === "visibility" ? <VisibilityScreen /> : null}
       {store.screen === "insights" ? <InsightsScreen /> : null}
