@@ -1,3 +1,5 @@
+> **Phase 5.1a preview:** Read [PHASE5.1-START-HERE.md](PHASE5.1-START-HERE.md) before deploying. The rest of this README describes the legacy demo.
+
 # Calon: Restaurant Growth & Intelligence
 
 Calon is a mobile-first web app for independent restaurants. It reads the till, reviews, weather, the local calendar and web presence, finds opportunities in seven categories (Visibility, Sales, Festivals, Events, Food, Service, Weather), turns each one into a campaign, and keeps the owner in control with an approval step before anything goes out.

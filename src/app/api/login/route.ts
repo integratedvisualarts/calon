@@ -5,6 +5,7 @@ import { SESSION_COOKIE, SESSION_DAYS, WORKSPACE_COOKIE, sameSecret, signSession
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
+  if (process.env.CALON_PILOT_MODE === "1") return NextResponse.json({error:"Demo mode disabled"},{status:404});
   const secret = process.env.SESSION_SECRET;
   if (!secret) return NextResponse.json({ error: "Sign-in is not set up yet." }, { status: 500 });
 

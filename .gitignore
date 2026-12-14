@@ -1,0 +1,23 @@
+
+# Local credentials and generated files
+/.env
+/.env.*
+!/.env.example
+/.test-build/
+
+# Dependencies
+/node_modules/
+
+# Next.js generated files
+/.next/
+/out/
+next-env.d.ts
+
+# TypeScript generated files
+*.tsbuildinfo
+
+# macOS
+.DS_Store
+
+# Logs
+*.log

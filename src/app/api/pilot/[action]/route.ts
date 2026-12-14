@@ -1,0 +1,41 @@
+import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
+import { supabase, identity, adminStatus, PILOT_COOKIE } from '@/lib/pilot/server';
+import { isUuid, parseBusiness } from '@/lib/pilot/config';
+export const dynamic='force-dynamic';
+function go(request:Request,path:string){return NextResponse.redirect(new URL(path,request.url),303);}
+export async function POST(request:Request,{params}:{params:Promise<{action:string}>}){
+ if(process.env.CALON_PILOT_MODE!=='1')return new NextResponse('Pilot mode disabled',{status:404});
+ // No cross-origin form actions, even for signed-in users.
+ if(request.headers.get('origin')!==new URL(request.url).origin)return new NextResponse('Invalid origin',{status:403});
+ const {action}=await params;
+ if(!['login','logout','create','update','assign','revoke'].includes(action))return new NextResponse('Not found',{status:404});
+ try{
+  const f=await request.formData();
+  if(action==='login'){
+   const email=String(f.get('email')??'').trim(),password=String(f.get('password')??'');
+   if(!email||email.length>254||!password||password.length>256)return go(request,'/pilot/login?error=1');
+   const a=await supabase<{access_token:string;expires_in:number}>('/auth/v1/token?grant_type=password',undefined,{method:'POST',body:JSON.stringify({email,password})});
+   if(!a.access_token||!Number.isFinite(a.expires_in)||a.expires_in<=0)throw Error('Invalid login response');
+   const res=go(request,'/pilot');res.cookies.set(PILOT_COOKIE,a.access_token,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:Math.min(a.expires_in,3600)});return res;
+  }
+  if(action==='logout'){
+   const token=(await cookies()).get(PILOT_COOKIE)?.value;
+   if(token)try{await supabase('/auth/v1/logout?scope=local',token,{method:'POST'});}catch{/* still clear local session */}
+   const r=go(request,'/pilot/login');r.cookies.set(PILOT_COOKIE,'',{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:0});return r;
+  }
+  const v=await identity();if(!v)return go(request,'/pilot/login');
+  if(!await adminStatus(v.token))return new NextResponse('Forbidden',{status:403});
+  const id=String(f.get('business_id')??'');
+  if(action==='create'||action==='update'){
+   const b=parseBusiness(f);
+   if(action==='create')await supabase('/rest/v1/calon_businesses',v.token,{method:'POST',body:JSON.stringify(b)});
+   else {if(!isUuid(id))throw Error('Invalid business');await supabase(`/rest/v1/calon_businesses?id=eq.${id}`,v.token,{method:'PATCH',body:JSON.stringify(b)});}
+  }else{
+   const user=String(f.get('user_id')??'').trim();if(!isUuid(id)||!isUuid(user))throw Error('Invalid ID');
+   if(action==='assign')await supabase('/rest/v1/calon_memberships',v.token,{method:'POST',body:JSON.stringify({business_id:id,user_id:user})});
+   else await supabase(`/rest/v1/calon_memberships?business_id=eq.${id}&user_id=eq.${user}`,v.token,{method:'DELETE'});
+  }
+  return go(request,'/pilot/admin?saved=1');
+ }catch{return go(request,action==='login'?'/pilot/login?error=1':'/pilot/admin?error=1');}
+}

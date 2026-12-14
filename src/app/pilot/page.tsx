@@ -1,0 +1,9 @@
+import Link from "next/link";
+import {requireIdentity,adminStatus,businesses} from '@/lib/pilot/server';
+import {displayOrder,MODULES,isUuid} from '@/lib/pilot/config';
+export default async function PilotHome({searchParams}:{searchParams:Promise<{business?:string}>}){
+ const {token,user}=await requireIdentity();const admin=await adminStatus(token);const all=await businesses(token);const q=await searchParams;
+ const b=q.business?(isUuid(q.business)?all.find(x=>x.id===q.business):undefined):all.find(x=>x.active);
+ return <><div className="pilot-top"><span>{user.email}</span>{admin&&<Link href="/pilot/admin">Founder console →</Link>}<form action="/api/pilot/logout" method="post"><button className="pilot-secondary">Sign out</button></form></div>
+ {!b||!b.active?<section className="pilot-card"><h1>Your workspace is not available yet.</h1><p>Contact the Calon team to complete onboarding.</p></section>:<><section className="pilot-card pilot-hero"><small>YOUR PERSONALISED WORKSPACE</small><h1>{b.name}</h1><p>{b.location||b.sector} · Your business. Your next move.</p><p>Foundation preview — intelligence connectors and creation tools are not active yet.</p></section>{all.filter(x=>x.active).length>1&&<nav className="pilot-top" aria-label="Workspaces">{all.filter(x=>x.active).map(x=><Link key={x.id} href={`/pilot?business=${x.id}`} aria-current={x.id===b.id?'page':undefined}>{x.name}</Link>)}</nav>}<h2>Your dashboard</h2><div className="pilot-grid">{displayOrder(b).map((id,i)=><section className="pilot-card" key={id}><small>{String(i+1).padStart(2,'0')} / YOUR PRIORITIES</small><h3>{MODULES[id]}</h3><p>{id==='sales'?'No sales records connected.':'Awaiting activation in a subsequent development stage.'}</p></section>)}</div>{!b.sales_enabled&&<p className="pilot-muted">Sales intelligence is disabled. No sales or product-performance data will be inferred.</p>}</> }</>;
+}

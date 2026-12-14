@@ -3,6 +3,14 @@ import { SESSION_COOKIE, WORKSPACE_COOKIE, readSession } from "@/lib/session";
 
 /** Everything except the sign-in page, its API and static assets needs a valid session. */
 export async function middleware(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  const pilotPath = path === "/pilot" || path.startsWith("/pilot/") || path.startsWith("/api/pilot/");
+  if (process.env.CALON_PILOT_MODE === "1") {
+    if (pilotPath) return NextResponse.next();
+    if (path.startsWith("/api/")) return NextResponse.json({error:"Unavailable in pilot mode"},{status:404});
+    return NextResponse.redirect(new URL("/pilot", request.url));
+  }
+  if (pilotPath) return new NextResponse("Pilot mode is disabled", { status: 404 });
   const session = await readSession(request.cookies.get(SESSION_COOKIE)?.value, process.env.SESSION_SECRET);
   const { pathname } = request.nextUrl;
   const onLogin = pathname === "/login";

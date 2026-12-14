@@ -10,6 +10,7 @@ import { chaiSocial } from "../src/engine/workspaces/chai-social";
 import { ordersForDay, tillHistory, loadImportedOrders } from "../src/engine/till";
 import { parseTillCsv, templateHeader } from "../src/engine/csv";
 import { hhmm, minuteOfDay } from "../src/engine/dates";
+import { dataMode, dataLabel, provenance, simulatedDomains } from "../src/engine/provenance";
 import type { Workspace } from "../src/engine/types";
 
 const AT = new Date(2026, 10, 18, 21, 30); // Wed 18 Nov 2026, 21:30
@@ -104,8 +105,7 @@ test("CSV import reports bad rows instead of guessing", () => {
   assert.match(missing.skipped[0].reason, /Missing columns/);
 });
 
-test("provenance says demo until real sales are loaded, and never claims live early", async () => {
-  const { dataMode, dataLabel, provenance, simulatedDomains } = await import("../src/engine/provenance");
+test("provenance says demo until real sales are loaded, and never claims live early", () => {
   const demo: Workspace = { ...chaiSocial, id: "prov-demo" };
   assert.equal(dataMode(demo), "demo");
   assert.equal(dataLabel(demo), "Demo data");
