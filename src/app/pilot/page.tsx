@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { House, Radar, LayoutGrid, Megaphone, MessageCircle, UserRound, Bell, LogOut, ChevronRight } from "lucide-react";
-import { requireIdentity, adminStatus, businesses } from "@/lib/pilot/server";
+import { requireIdentity, adminStatus, businesses, supabase } from "@/lib/pilot/server";
 import { displayOrder, MODULES, isUuid, type ModuleId } from "@/lib/pilot/config";
+
+import { CATEGORIES, SIGNAL_FIELDS, isCurrentSignal, type Signal } from "@/lib/pilot/signals";
+import {PilotToolProvider,LocalCards,ToolPanel,AskLaunch,CampaignEntry} from "./pilot-tools";
+import {WorkspaceSuite,ResearchPanel,RivalSetup,SalesPanel,SignalCampaign} from "./workspace-suite";
 
 const moduleDetails: Record<ModuleId, { eyebrow: string; description: string; status: string; light?: boolean }> = {
   signals: { eyebrow: "Understand · Anticipate", description: "Bring verified business and local evidence together to identify your next opportunity.", status: "Evidence feed not connected", light: true },
@@ -42,7 +46,10 @@ export default async function PilotHome({ searchParams }: { searchParams: Promis
   </>;
 
   const order = displayOrder(b);
-  return <div className="pilot-workspace" id="workspace-top">
+  const today = new Date().toISOString().slice(0,10);
+  const signals = order.includes('signals') ? (await supabase<Signal[]>(`/rest/v1/calon_signals?select=${SIGNAL_FIELDS}&business_id=eq.${b.id}&withdrawn=eq.false&observed_on=lte.${today}&expires_on=gte.${today}&order=verified_at.desc&limit=10`,token)).filter(s=>isCurrentSignal(s)) : [];
+
+  return <WorkspaceSuite key={b.id} business={b} order={order}><PilotToolProvider key={b.id} business={b.id} order={order}><div className="pilot-workspace" id="workspace-top">
     <aside className="pilot-sidebar">
       <p className="pilot-eyebrow">Your workspace</p>
       <nav aria-label="Dashboard navigation">
@@ -68,7 +75,7 @@ export default async function PilotHome({ searchParams }: { searchParams: Promis
         <p className="pilot-eyebrow">Your business. Your next move.</p>
         <h1>Welcome to Calon.</h1>
         <p>Your intelligence workspace for <strong>{b.name}</strong>.</p>
-        <div className="pilot-readiness" role="note"><Bell size={18} aria-hidden="true" /><div><strong>Your workspace is set up.</strong><p>Intelligence and creation tools are being connected. No simulated results are displayed here.</p></div></div>
+        <div className="pilot-readiness" role="note"><Bell size={18} aria-hidden="true" /><div><strong>Your workspace is set up.</strong><p>Local sources refresh when your workspace loads. Public AI research is saved and reused until due for refresh. Review all AI drafts before use. Unavailable sources are labelled; no simulated results are displayed.</p></div></div>
       </section>
       <nav className="pilot-mobile-nav" aria-label="Jump to dashboard module">{order.map(id => <a key={id} href={`#module-${id}`}>{MODULES[id]}</a>)}<a href="#workspace-profile">Business profile</a></nav>
       <div className="pilot-section-heading"><div><p className="pilot-eyebrow">Understand · Anticipate · Recommend · Execute</p><h2>Your dashboard</h2></div><span>{order.length} configured modules</span></div>
@@ -80,7 +87,24 @@ export default async function PilotHome({ searchParams }: { searchParams: Promis
             <div className="pilot-module-top"><span className="pilot-module-icon"><Icon size={22} aria-hidden="true" /></span><span className="pilot-module-index">{String(i + 1).padStart(2, "0")} / {info.eyebrow}</span></div>
             <h3 id={`heading-${id}`}>{MODULES[id]}</h3>
             <p>{info.description}</p>
-            <div className="pilot-module-status"><span aria-hidden="true" />{info.status}</div>
+            {id==='signals' && signals.map(s=><article className="pilot-signal" key={s.id}>
+              <small>{CATEGORIES[s.category]} · Founder verified · {s.confidence} confidence</small>
+              <h4>{s.title}</h4><p>{s.evidence}</p><p><strong>Suggested next move:</strong> {s.relevance}</p>
+              <p><strong>Source:</strong> {s.source_name}{s.source_url && <> · {s.source_url}</>}</p>
+              <p><strong>Observed:</strong> {s.observed_on} · <strong>Verified:</strong> {s.verified_at.slice(0,10)} · <strong>Valid through:</strong> {s.expires_on} (UTC)</p>
+              <p><strong>Limitations:</strong> {s.limitations}</p><SignalCampaign brief={`${s.title}: ${s.evidence}. ${s.relevance}. ${s.limitations}`}/>
+            </article>)}
+            {id==='signals'&&<><LocalCards signals/><ResearchPanel sections={['LOCAL',...(order.includes('rivals')?['RIVALS' as const]:[]),...(order.includes('visibility')?['VISIBILITY' as const]:[]),...(order.includes('reputation')?['REVIEWS' as const]:[])]} controls/></>}
+            {id==='local'&&<><LocalCards/><ResearchPanel sections={['LOCAL']}/></>}
+            {id==='ask'&&<AskLaunch/>}
+            {id==='campaigns'&&<CampaignEntry signals={signals}/>}
+            {id==='rivals'&&<RivalSetup/>}
+            {id==='visibility'&&<ResearchPanel sections={['VISIBILITY']} controls/>}
+            {id==='reputation'&&<ResearchPanel sections={['REVIEWS']}/>}
+            {(id==='reputation'||id==='visibility'||id==='team')&&<ToolPanel module={id} website={b.website}/>}
+            {id==='collabs'&&<p>Coming soon — discover and collaborate with local creators. For now, contact Calon Team.</p>}
+            {id==='sales'&&b.sales_enabled&&<SalesPanel/>}
+            <div className="pilot-module-status"><span aria-hidden="true" />{id==='signals'?'Source-based suggestions · founder evidence and local feeds':id==='local'?'Automatic on-load collection · provider coverage varies':id==='campaigns'?'AI or human-led creation · manual publishing':id==='ask'?'Business-aware AI · private saved history':id==='rivals'?'Saved rivals · automatic on-load public research':id==='reputation'?'Public review research and anonymised reply drafts':id==='visibility'?'Public research and technical audit if configured · no ranking guarantee':id==='team'?'Founder inbox · no automatic booking':id==='collabs'?'Coming soon':id==='sales'?'Owner-confirmed daily totals · no POS connection':info.status}</div>
           </section>;
         })}
       </div>
@@ -88,8 +112,8 @@ export default async function PilotHome({ searchParams }: { searchParams: Promis
       <section id="workspace-profile" className="pilot-profile" aria-labelledby="profile-title">
         <p className="pilot-eyebrow">Workspace configuration</p><h2 id="profile-title">Business profile</h2>
         <dl><div><dt>Business</dt><dd>{b.name}</dd></div><div><dt>Sector</dt><dd>{sectorLabels[b.sector]}</dd></div><div><dt>Location</dt><dd>{b.location || "Not provided"}</dd></div><div><dt>Website</dt><dd>{b.website || "Not provided"}</dd></div><div><dt>Sales access</dt><dd>{b.sales_enabled ? "Enabled by founder configuration" : "Not enabled"}</dd></div><div><dt>Signed in as</dt><dd>{user.email || "Authenticated user"}</dd></div></dl>
-        <p>Contact the Calon team to update your business details.</p>
+        <p>Contact the Calon team to update your business details. Shared workspace records are visible to authorised business users and the Calon founder. Personal Ask Calon history is restricted to your own account. AI requests may send the relevant business information, public research, briefs and selected redacted uploads to OpenAI; do not include personal customer data, card details or credentials. Sales summaries are only enabled with owner agreement. Nothing is published automatically.</p>
       </section>
     </div>
-  </div>;
+  </div></PilotToolProvider></WorkspaceSuite>;
 }

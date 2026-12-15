@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { supabase, identity, adminStatus, PILOT_COOKIE } from '@/lib/pilot/server';
 import { isUuid, parseBusiness } from '@/lib/pilot/config';
+import { parseSignal } from '@/lib/pilot/signals';
 export const dynamic='force-dynamic';
 function go(request:Request,path:string){return NextResponse.redirect(new URL(path,request.url),303);}
 export async function POST(request:Request,{params}:{params:Promise<{action:string}>}){
@@ -9,7 +10,7 @@ export async function POST(request:Request,{params}:{params:Promise<{action:stri
  // No cross-origin form actions, even for signed-in users.
  if(request.headers.get('origin')!==new URL(request.url).origin)return new NextResponse('Invalid origin',{status:403});
  const {action}=await params;
- if(!['login','logout','create','update','assign','revoke'].includes(action))return new NextResponse('Not found',{status:404});
+ if(!['login','logout','create','update','assign','revoke','signal-create','signal-withdraw'].includes(action))return new NextResponse('Not found',{status:404});
  try{
   const f=await request.formData();
   if(action==='login'){
@@ -26,6 +27,17 @@ export async function POST(request:Request,{params}:{params:Promise<{action:stri
   }
   const v=await identity();if(!v)return go(request,'/pilot/login');
   if(!await adminStatus(v.token))return new NextResponse('Forbidden',{status:403});
+  if(action==='signal-create'){
+   const signal=parseSignal(f);
+   await supabase('/rest/v1/calon_signals',v.token,{method:'POST',body:JSON.stringify(signal)});
+   return go(request,'/pilot/admin/signals?saved=1');
+  }
+  if(action==='signal-withdraw'){
+   const signalId=String(f.get('signal_id')??'');if(!isUuid(signalId))throw Error('Invalid signal');
+   const rows=await supabase<{id:string}[]>(`/rest/v1/calon_signals?id=eq.${signalId}&select=id`,v.token,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({withdrawn:true})});
+   if(rows.length!==1)throw Error('No record withdrawn');
+   return go(request,'/pilot/admin/signals?saved=1');
+  }
   const id=String(f.get('business_id')??'');
   if(action==='create'||action==='update'){
    const b=parseBusiness(f);
@@ -37,5 +49,5 @@ export async function POST(request:Request,{params}:{params:Promise<{action:stri
    else await supabase(`/rest/v1/calon_memberships?business_id=eq.${id}&user_id=eq.${user}`,v.token,{method:'DELETE'});
   }
   return go(request,'/pilot/admin?saved=1');
- }catch{return go(request,action==='login'?'/pilot/login?error=1':'/pilot/admin?error=1');}
+ }catch{return go(request,action==='login'?'/pilot/login?error=1':action.startsWith('signal-')?'/pilot/admin/signals?error=1':'/pilot/admin?error=1');}
 }
