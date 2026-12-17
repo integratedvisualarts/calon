@@ -42,9 +42,9 @@ export default async function PilotHome({ searchParams }: { searchParams: Promis
       {id==='ask'&&<AskPage/>}
       {id==='campaigns'&&<CampaignEntry signals={signals}/>}
       {id==='rivals'&&<RivalSetup/>}
-      {id==='visibility'&&<><VisibilityBenchmark/><ResearchPanel sections={['VISIBILITY']} controls/></>}
+      {id==='visibility'&&<VisibilityBenchmark/>}
       {id==='reputation'&&<ResearchPanel sections={['REVIEWS']} controls/>}
-      {(id==='reputation'||id==='visibility'||id==='team')&&<ToolPanel module={id} website={b.website}/>}
+      {(id==='reputation'||id==='team')&&<ToolPanel module={id} website={b.website}/>}
       {id==='collabs'&&<p>Coming soon. For human creative support, use Calon Team.</p>}
       {id==='sales'&&b.sales_enabled&&<SalesPanel/>}
     </ModuleView>)}
