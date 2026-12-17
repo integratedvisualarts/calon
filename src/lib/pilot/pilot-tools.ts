@@ -1,5 +1,6 @@
 import { isUuid, type Business } from './config';
-export const ACTIONS={ask:'ask',campaign:'campaigns',image:'campaigns',rival:'rivals',rival_scan:'rivals',visibility_scan:'visibility',review:'reputation',visibility:'visibility',visibility_advice:'visibility',team:'team',collabs:'collabs'} as const;
+import {creativeContext} from './creative';
+export const ACTIONS={ask:'ask',campaign:'campaigns',artwork_copy:'campaigns',image:'campaigns',rival:'rivals',rival_scan:'rivals',visibility_scan:'visibility',review:'reputation',visibility:'visibility',visibility_advice:'visibility',team:'team',collabs:'collabs'} as const;
 export type Action=keyof typeof ACTIONS;
 export type LocalItem={id:string;kind:'holiday'|'event'|'weather';title:string;date:string;detail:string;source:string;url:string;recommendation:string};
 export type LocalFeed={items:LocalItem[];notices:string[];checkedAt:string};
@@ -17,7 +18,7 @@ export function parseTool(input:unknown){
   if(!h||typeof h!=='object'||!['user','assistant'].includes(h.role)||typeof h.content!=='string')throw Error('Invalid chat history');
   return {role:h.role as 'user'|'assistant',content:h.content.slice(0,1200)};
  }):[];
- return {business_id:x.business_id,action,prompt,history};
+ return {business_id:x.business_id,action,prompt,history,creative:action==='ask'&&x.creative!=null?creativeContext(x.creative):null};
 }
 export function cityFor(location:string){
  const cities=['Pontyclun','Penarth','Barry','Newport','Bridgend','Caerphilly','Cardiff','Swansea','Bristol'];

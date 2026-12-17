@@ -36,7 +36,7 @@ export default async function PilotHome({ searchParams }: { searchParams: Promis
   <PortalNav order={order} home={<PortalHome business={b} order={order} signals={signals}/>} profile={profile}>
     {order.filter(id=>id!=='signals').map(id=><ModuleView id={id} key={id}>{id!=='ask'&&id!=='campaigns'&&<h1>{{local:'Local calendar',rivals:'Rival Watch',visibility:'Be discovered',reputation:'Customer reviews',sales:'Sales & Till',team:'Calon Team',collabs:'Calon Collabs'}[id as 'local'|'rivals'|'visibility'|'reputation'|'sales'|'team'|'collabs']||MODULES[id]}</h1>}
       {id==='local'&&<><LocalCards/><ResearchPanel sections={['LOCAL']} controls/></>}
-      {id==='ask'&&<AskPage/>}
+      {id==='ask'&&<AskPage signals={signals}/>}
       {id==='campaigns'&&<CampaignEntry signals={signals}/>}
       {id==='rivals'&&<RivalSetup/>}
       {id==='visibility'&&<ResearchPanel sections={['VISIBILITY']} controls/>}
