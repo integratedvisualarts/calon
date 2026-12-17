@@ -26,7 +26,7 @@ async function reserve(token:string,business:string,moduleId:string,kind:'text'|
 }
 async function openai(path:string,body:unknown,timeout:number){
  const r=await fetch('https://api.openai.com/v1/'+path,{method:'POST',headers:{Authorization:`Bearer ${process.env.OPENAI_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(timeout)});
- if(!r.ok){console.error('Calon OpenAI request failed',r.status);throw Error('AI provider unavailable or quota exhausted. Contact Calon.');}
+ if(!r.ok){console.error('Calon OpenAI request failed',path,r.status);throw Error(`provider:${r.status}`);}
  return r.json();
 }
 export async function GET(request:Request){
@@ -105,7 +105,7 @@ export async function POST(request:Request){
   }
   const records=await evidence(b,token);
   const local=order.some(x=>x==='signals'||x==='local')?await localFeed(b):null;
-  const objectives={ask:'Answer the owner question in practical plain English. If possible cite the source and date of evidence. Separate facts, hypotheses and proposed actions.',campaign:'Write a ready-to-review campaign draft: objective, channel, headline, caption, call to action, simple design brief and measurement plan. Follow the requested channel and format, including SMS, WhatsApp, blog, social caption or poster copy. Only use user-supplied offer prices or facts. If no offer given suggest a concept, not a confirmed offer.',rival:'Analyse only the competitor observations supplied by the owner or in the provided evidence. Give Respond / Adapt / Learn options. Never claim that you monitored a competitor, know their revenue or verified a social post.',review:'Draft a professional response to the anonymised review supplied by the owner. Do not invent the review, promise compensation or publish it. If no review text provided ask for anonymised text.',visibility_advice:'Provide a checklist of SEO, local visibility and answer-engine improvements grounded only in the owner supplied audit or profile. Do not claim a live audit or search ranking.'} as const;
+  const objectives={ask:'Answer in simple language, lead with the recommended action and give at most three short practical points unless asked for detail. Cite relevant evidence and dates; distinguish hypotheses from facts.',campaign:'Return only the ready-to-use customer-facing copy in the requested format. Email: subject and body; SMS: short message; blog: title and article; social: caption. No markdown, asterisks, labels like Caption or Call to action, internal notes or measurement plan unless the user explicitly requests a campaign plan. Only use user-supplied offer prices or facts. If no offer is supplied do not invent one.',rival:'Analyse only the competitor observations supplied by the owner or in the provided evidence. Give Respond / Adapt / Learn options. Never claim that you monitored a competitor, know their revenue or verified a social post.',review:'Draft a professional response to the anonymised review supplied by the owner. Do not invent the review, promise compensation or publish it. If no review text provided ask for anonymised text.',visibility_advice:'Provide a checklist of SEO, local visibility and answer-engine improvements grounded only in the owner supplied audit or profile. Do not claim a live audit or search ranking.'} as const;
   const task=objectives[body.action as keyof typeof objectives];if(!task)return reply({error:'Unknown action'},400);
   const savedResearch=allowedDoc(b,'research')?(await supabase<WorkspaceDoc[]>(`/rest/v1/calon_workspace_docs?business_id=eq.${b.id}&kind=eq.research&slot=eq.main&select=data,updated_at`,token))[0]:undefined;
   const sales=body.action==='ask'&&allowedDoc(b,'sales')?(await supabase<WorkspaceDoc[]>(`/rest/v1/calon_workspace_docs?business_id=eq.${b.id}&kind=eq.sales&select=data&order=slot.desc&limit=14`,token)).flatMap(d=>{try{return d.data.confirmed===true?[salesRow(d.data)]:[];}catch{return [];}}):[];
@@ -115,7 +115,7 @@ export async function POST(request:Request){
   const text=data.output?.filter(x=>x.type==='message').flatMap(x=>x.content??[]).filter(x=>x.type==='output_text').map(x=>x.text??'').join('\n').trim();
   if(!text)return reply({error:'AI did not return a usable answer. Try a shorter brief.'},502);
   return reply({text:text.slice(0,12000)+(data.status==='incomplete'?'\n\n[Response incomplete — review before use.]':'')});
- }catch{ return reply({error:'Could not complete this request. Check the provider connection or sign in again; no external action was taken.'},502); }
+ }catch(e){const code=e instanceof Error?e.message:'';const detail=code==='provider:429'?'AI provider usage or rate limit reached. Contact Calon.':code==='provider:401'||code==='provider:403'?'AI provider access denied. Contact Calon.':code==='provider:400'||code==='provider:404'?'AI provider rejected the request or model. Contact Calon.':e instanceof Error&&(e.name==='TimeoutError'||e.name==='AbortError')?'AI request timed out. Try again later.':'Could not complete this request. Check the connection or sign in again.';return reply({error:detail},502); }
 }
 // Status updates are founder-only, and RLS also enforces this.
 export async function PATCH(request:Request){

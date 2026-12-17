@@ -1,9 +1,9 @@
 import Link from "next/link";
 import {requireIdentity,adminStatus,businesses,supabase} from "@/lib/pilot/server";
 import {displayOrder,MODULES,isUuid} from "@/lib/pilot/config";
-import {CATEGORIES,SIGNAL_FIELDS,isCurrentSignal,type Signal} from "@/lib/pilot/signals";
+import {SIGNAL_FIELDS,isCurrentSignal,type Signal} from "@/lib/pilot/signals";
 import {PilotToolProvider,LocalCards,ToolPanel,CampaignEntry,PortalHome,AskPage} from "./pilot-tools";
-import {WorkspaceSuite,ResearchPanel,RivalSetup,SalesPanel,SignalCampaign,BrandKit} from "./workspace-suite";
+import {WorkspaceSuite,ResearchPanel,RivalSetup,SalesPanel,BrandKit} from "./workspace-suite";
 import {PortalNav,ModuleView} from "./portal-nav";
 
 const sectorLabels = { restaurant: "Restaurant", grocery: "Grocery", barber: "Barber", other: "Independent business" } as const;
@@ -34,8 +34,7 @@ export default async function PilotHome({ searchParams }: { searchParams: Promis
   return <WorkspaceSuite key={b.id} business={b} order={order}><PilotToolProvider business={b.id} order={order}><div className="pilot-workspace pilot-release"><div className="pilot-workspace-content"><div className="pilot-workspace-bar"><div className="pilot-workspace-identity"><strong>{b.name}</strong><span>{sectorLabels[b.sector]}{b.location?` · ${b.location}`:''}</span></div><div className="pilot-workspace-actions">{admin&&<Link href="/pilot/admin">Founder console</Link>}<form action="/api/pilot/logout" method="post"><button className="pilot-secondary" type="submit">Sign out</button></form></div></div>
   {available.length>1&&<nav className="pilot-workspace-switch" aria-label="Workspaces">{available.map(x=><Link key={x.id} href={`/pilot?business=${x.id}`} aria-current={x.id===b.id?'page':undefined}>{x.name}</Link>)}</nav>}
   <PortalNav order={order} home={<PortalHome business={b} order={order} signals={signals}/>} profile={profile}>
-    {order.map(id=><ModuleView id={id} key={id}><h1>{MODULES[id]}</h1>
-      {id==='signals'&&<><p>Choose an opportunity and turn it into action. More detail is available under each intelligence page.</p>{signals.map(s=><article className="pilot-signal" key={s.id}><small>{CATEGORIES[s.category]} · Founder verified · {s.confidence} confidence</small><h4>{s.title}</h4><p>{s.relevance}</p><details><summary>Evidence and limitations</summary><p>{s.evidence}</p><p>Source: {s.source_name} {s.source_url}</p><p>Observed {s.observed_on} · Valid through {s.expires_on} · {s.limitations}</p></details><SignalCampaign brief={`${s.title}: ${s.evidence}. ${s.relevance}. ${s.limitations}`}/></article>)}<LocalCards signals/><ResearchPanel sections={['LOCAL',...(order.includes('rivals')?['RIVALS' as const]:[]),...(order.includes('visibility')?['VISIBILITY' as const]:[]),...(order.includes('reputation')?['REVIEWS' as const]:[])]}/></>}
+    {order.filter(id=>id!=='signals').map(id=><ModuleView id={id} key={id}>{id!=='ask'&&id!=='campaigns'&&<h1>{{local:'Local calendar',rivals:'Rival Watch',visibility:'Be discovered',reputation:'Customer reviews',sales:'Sales & Till',team:'Calon Team',collabs:'Calon Collabs'}[id as 'local'|'rivals'|'visibility'|'reputation'|'sales'|'team'|'collabs']||MODULES[id]}</h1>}
       {id==='local'&&<><LocalCards/><ResearchPanel sections={['LOCAL']} controls/></>}
       {id==='ask'&&<AskPage/>}
       {id==='campaigns'&&<CampaignEntry signals={signals}/>}
