@@ -7,7 +7,7 @@ export type Rival={name:string;url:string};
 export type SalesRow={date:string;pence:number;transactions:number|null};
 export type ResearchFinding={title:string;text:string;citations:Citation[]};
 export type ResearchSection={name:'LOCAL'|'RIVALS'|'VISIBILITY'|'REVIEWS';text:string;citations:Citation[];findings?:ResearchFinding[]};
-export type ResearchReport={sections:ResearchSection[];checkedAt:string;notices?:string[]};
+export type ResearchReport={sections:ResearchSection[];checkedAt:string;notices?:string[];policyVersion?:number;identityKey?:string};
 export const str=(v:unknown,max=1600)=>typeof v==='string'?v.trim().slice(0,max):'';
 export function rivalsFrom(v:unknown):Rival[]{if(!Array.isArray(v)||v.length>5)throw Error('Enter up to five rivals.');return v.map(r=>{if(!r||typeof r!=='object')throw Error('Invalid rival');const name=str(r.name,120),url=str(r.url,500);if(!name||(url&&!safePublicWebsite(url)))throw Error('Use a rival name and optional public website.');return {name,url};});}
 export function validDate(v:string){return /^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;}

@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cleanVersion,historyOrder,preferredDirections} from '../src/lib/pilot/creative-history';
+import {publicArtworkWords} from '../src/lib/pilot/creative';
+import {creativePrompt} from '../src/lib/pilot/creative-direction';
+const anchor='11111111-2222-3333-4444-555555555555',parent='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
+const raw={anchor,parent,format:'Social media artwork',brief:'5 kg beef for £29.99',words:{headline:'Sunday',offer:'£29.99',cta:'Visit today'},mode:'creative',size:'1024x1280',corner:'top-left',brandHash:'a'.repeat(64),direction:'Retail editorial'};
+test('version metadata retains original anchor, parent, format, logo hash and offer',()=>{assert.deepEqual(cleanVersion(raw),raw);assert.throws(()=>cleanVersion({...raw,anchor:'not an ID'}));assert.throws(()=>cleanVersion({...raw,parent:'invalid'}));assert.throws(()=>cleanVersion({...raw,brandHash:'wrong'}));});
+test('old artwork anchors stay after their own assistant message, even after newer turns',()=>{assert.equal(historyOrder(anchor,[{id:parent},{id:anchor},{id:'later'}]),5);assert.equal(historyOrder(anchor,[{id:anchor}]),3);assert.equal(historyOrder(anchor,[{id:'later'}]),0);});
+test('only liked directions are reused, deduplicated, at most three',()=>{const v=cleanVersion(raw);assert.equal(preferredDirections([{preferred:false,data:v}]),'');assert.equal(preferredDirections([{preferred:true,data:v},{preferred:true,data:v},{preferred:true,data:{...v,direction:'Fashion editorial'}}]),'Retail editorial / Fashion editorial');});
+test('internal status markers removed without breaking draft beer wording',()=>{assert.deepEqual(publicArtworkWords({headline:'Draft: Sunday special',offer:'[PREVIEW] £29.99',cta:'AI Generated'}),{headline:'Sunday special',offer:'£29.99',cta:''});assert.equal(publicArtworkWords({headline:'Draft beer',offer:'£4.99',cta:'Visit now'}).headline,'Draft beer');});
+test('creative prompts forbid status stamps and use liked styles only as inspiration',()=>{const p=creativePrompt({sector:'grocery',name:'Test',tone:'Founder tone',colours:'red',brief:raw.brief,format:raw.format,words:raw.words,direction:'New style',research:'Public brand inspiration',preferences:'Liked editorial',corner:'top-left',size:'1024x1280',revision:'Change colour'});for(const v of ['DRAFT, SAMPLE, PREVIEW, AI GENERATED','remove it during revision','Liked editorial','founder brand preferences and current request take precedence','do not repeat layouts'])assert.ok(p.includes(v),v);});
