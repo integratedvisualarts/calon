@@ -25,3 +25,5 @@ export function parseSections(text:string,citations:Citation[]):ResearchSection[
  const findings=headings.map((h,j)=>{const a=start+h.index!+h[0].length,z=start+(headings[j+1]?.index??raw.length);return {title:h[1].trim().slice(0,140),text:text.slice(a,z).trim().slice(0,3000),citations:refs.filter(c=>c.end>=a&&c.end<=z).slice(0,8)};}).filter(f=>f.citations.length&&f.text);
  return {name:m[1] as ResearchSection['name'],text:refs.length?(headings.length&&!findings.length?'No separately cited findings returned.':raw.trim().slice(0,5000)):'No cited findings returned for this section. Check sources or try again later.',citations:refs.slice(0,15),findings};});
 }
+
+export function configuredRivalWebsite(value:unknown,requested:string){const rival=rivalsFrom(value).find(r=>r.url===requested);const url=rival?safePublicWebsite(rival.url):null;return rival&&url?{name:rival.name,url}:null;}

@@ -74,6 +74,6 @@ export async function POST(request:Request,{params}:{params:Promise<{action:stri
    if(action==='assign')await supabase('/rest/v1/calon_memberships',v.token,{method:'POST',body:JSON.stringify({business_id:id,user_id:user})});
    else await supabase(`/rest/v1/calon_memberships?business_id=eq.${id}&user_id=eq.${user}`,v.token,{method:'DELETE'});
   }
-  return go(request,'/pilot/admin?saved=1');
+  return go(request,action!=='create'&&isUuid(id)?`/pilot/admin?business=${id}&saved=1`:'/pilot/admin?saved=1');
  }catch{return go(request,action==='forgot'?'/pilot/forgot?sent=1':action==='reset'?'/pilot/reset?error=1':action==='password'?'/pilot/password?error=1':action==='login'?'/pilot/login?error=1':action.startsWith('signal-')?'/pilot/admin/signals?error=1':'/pilot/admin?error=1');}
 }

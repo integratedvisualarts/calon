@@ -8,7 +8,7 @@ import {displayOrder,isUuid,type Business} from '@/lib/pilot/config';
 import {ACTIONS,parseTool,safePublicWebsite,cityFor,REQUEST_FIELDS,type PilotRequest,type Citation} from '@/lib/pilot/pilot-tools';
 import {localFeed} from '@/lib/pilot/local-feed';
 import {notifyFounder} from '@/lib/pilot/team-notification';
-import {allowedDoc,salesRow,type WorkspaceDoc} from '@/lib/pilot/workspace-docs';
+import {allowedDoc,salesRow,configuredRivalWebsite,type WorkspaceDoc} from '@/lib/pilot/workspace-docs';
 import {SIGNAL_FIELDS,isCurrentSignal,type Signal} from '@/lib/pilot/signals';
 export const dynamic='force-dynamic';
 export const maxDuration=120;
@@ -74,7 +74,9 @@ export async function POST(request:Request){
    return reply({text:`Request saved to the Calon founder inbox. Reference: ${rows[0].id}. ${notification==='accepted'?'Email accepted by the mail provider.':'Email could not be confirmed; the request remains in the founder inbox. Please do not submit it again.'} Expected turnaround: 2–3 working days from confirmation of scope and assets. No payment or publishing has taken place.`,notification});
   }
   if(body.action==='visibility'){
-   const website=safePublicWebsite(b.website);if(!website)return reply({error:'Ask Calon to set a public website without query parameters in your profile.'},400);
+   let website=safePublicWebsite(b.website);let rivalName='';
+   if(body.prompt.startsWith('benchmark:')){if(!order.includes('rivals'))return reply({error:'Rival Watch is not enabled.'},403);const rows=await supabase<WorkspaceDoc[]>(`/rest/v1/calon_workspace_docs?business_id=eq.${b.id}&kind=eq.rivals&slot=eq.main&select=data`,token);const requested=body.prompt.slice('benchmark:'.length);const rival=configuredRivalWebsite(rows[0]?.data.rivals??[],requested);if(!rival)return reply({error:'Choose a currently configured rival website.'},400);website=rival.url;rivalName=rival.name;}
+   if(!website)return reply({error:'Ask Calon to set a public website without query parameters in your profile.'},400);
    if(!process.env.GOOGLE_PAGESPEED_API_KEY)return reply({error:'PageSpeed provider not configured. Use the manual audit option below.'},503);
    if(!await reserve(token,b.id,moduleId,'visibility'))return reply({error:'Pilot audit allowance reached.'},429);
    const p=new URLSearchParams({url:website,strategy:'mobile',key:process.env.GOOGLE_PAGESPEED_API_KEY});p.append('category','performance');p.append('category','seo');p.append('category','accessibility');
@@ -85,6 +87,7 @@ export async function POST(request:Request){
    if(!l?.categories)return reply({error:'No usable Lighthouse result returned.'},502);
    const score=(key:string)=>typeof l.categories?.[key]?.score==='number'?Math.round(l.categories[key].score!*100):null;
    const audit={business_id:b.id,website,checked_at:new Date().toISOString(),performance:score('performance'),seo:score('seo'),accessibility:score('accessibility'),lcp:(l.audits?.['largest-contentful-paint']?.displayValue??'').slice(0,80)};
+   if(rivalName)return reply({benchmark:{...audit,name:rivalName}});
    await supabase('/rest/v1/calon_visibility_audits?on_conflict=business_id',token,{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(audit)});
    const lines=Object.values(l.categories).filter(x=>typeof x.score==='number').map(x=>`${x.title}: ${Math.round(x.score!*100)}/100`);
    const issues=Object.values(l.audits??{}).filter(x=>typeof x.score==='number'&&x.score<0.75).slice(0,8).map(x=>`• ${x.title}${x.displayValue?' — '+x.displayValue:''}`);

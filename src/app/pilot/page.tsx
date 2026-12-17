@@ -5,6 +5,7 @@ import {SIGNAL_FIELDS,isCurrentSignal,type Signal} from "@/lib/pilot/signals";
 import {PilotToolProvider,LocalCards,ToolPanel,CampaignEntry,PortalHome,AskPage,AskDock} from "./pilot-tools";
 import {WorkspaceSuite,ResearchPanel,RivalSetup,SalesPanel,BrandKit} from "./workspace-suite";
 import {opportunityName} from '@/lib/pilot/dashboard';
+import {VisibilityBenchmark} from './visibility-benchmark';
 import {ProductPanel} from './product-panel';
 import {PortalNav,ModuleView} from "./portal-nav";
 
@@ -41,7 +42,7 @@ export default async function PilotHome({ searchParams }: { searchParams: Promis
       {id==='ask'&&<AskPage/>}
       {id==='campaigns'&&<CampaignEntry signals={signals}/>}
       {id==='rivals'&&<RivalSetup/>}
-      {id==='visibility'&&<ResearchPanel sections={['VISIBILITY']} controls/>}
+      {id==='visibility'&&<><VisibilityBenchmark/><ResearchPanel sections={['VISIBILITY']} controls/></>}
       {id==='reputation'&&<ResearchPanel sections={['REVIEWS']} controls/>}
       {(id==='reputation'||id==='visibility'||id==='team')&&<ToolPanel module={id} website={b.website}/>}
       {id==='collabs'&&<p>Coming soon. For human creative support, use Calon Team.</p>}
