@@ -1,0 +1,21 @@
+begin;
+alter table public.calon_businesses add column if not exists home_order jsonb;
+alter table public.calon_businesses drop constraint if exists calon_businesses_sector_check;
+alter table public.calon_businesses add constraint calon_businesses_sector_check check(sector in ('restaurant','grocery','barber','clothing','other'));
+alter table public.calon_businesses drop constraint if exists calon_businesses_home_order_check;
+alter table public.calon_businesses add constraint calon_businesses_home_order_check check(home_order is null or (jsonb_typeof(home_order)='array' and jsonb_array_length(home_order)<=8));
+create table if not exists public.calon_visibility_audits(business_id uuid primary key references public.calon_businesses(id) on delete cascade, website text not null check(length(website)<=500), checked_at timestamptz not null default now(), performance integer check(performance between 0 and 100), seo integer check(seo between 0 and 100), accessibility integer check(accessibility between 0 and 100), lcp text not null default '' check(length(lcp)<=80));
+alter table public.calon_visibility_audits enable row level security;
+revoke all on public.calon_visibility_audits from public,anon,authenticated;
+grant select,insert,update on public.calon_visibility_audits to authenticated;
+drop policy if exists audit_member on public.calon_visibility_audits;
+create policy audit_member on public.calon_visibility_audits for all to authenticated using(exists(select 1 from public.calon_businesses b where b.id=calon_visibility_audits.business_id and b.active and 'visibility'=any(b.dashboard_order))) with check(exists(select 1 from public.calon_businesses b where b.id=calon_visibility_audits.business_id and b.active and 'visibility'=any(b.dashboard_order)));
+create table if not exists public.calon_product_summaries(business_id uuid primary key references public.calon_businesses(id) on delete cascade, data jsonb not null check(jsonb_typeof(data)='object' and octet_length(data::text)<=12000));
+alter table public.calon_product_summaries enable row level security;
+revoke all on public.calon_product_summaries from public,anon,authenticated;
+grant select,insert,update,delete on public.calon_product_summaries to authenticated;
+drop policy if exists products_member on public.calon_product_summaries;
+create policy products_member on public.calon_product_summaries for all to authenticated using(public.calon_doc_access(business_id,'sales','main')) with check(public.calon_doc_access(business_id,'sales','main'));
+-- Founder-approved pilot-wide attempt budgets, not monetary or provider spend limits.
+update public.calon_pilot_limits set overall_limit=greatest(overall_limit,case kind when 'text' then 2000 when 'image' then 300 when 'search' then 300 when 'visibility' then 300 else overall_limit end);
+commit;

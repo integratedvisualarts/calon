@@ -26,10 +26,10 @@ export function cityFor(location:string){
 }
 export function recommend(sector:Business['sector'],kind:LocalItem['kind'],wet=false){
  if(kind==='weather'){
-  if(wet)return sector==='restaurant'?'Consider a takeaway or warming meal promotion.':sector==='grocery'?'Consider featuring convenient meal ingredients and indoor shopping essentials.':sector==='barber'?'Send appointment reminders and offer flexible booking times.':'Consider promoting convenient ordering or appointments.';
+  if(wet)return sector==='restaurant'?'Consider a takeaway or warming meal promotion.':sector==='grocery'?'Consider featuring convenient meal ingredients and indoor shopping essentials.':sector==='barber'?'Send appointment reminders and offer flexible booking times.':sector==='clothing'?'Feature weather-appropriate clothing and convenient shopping options.':'Consider promoting convenient ordering or appointments.';
   return 'Check whether this forecast suits your planned campaign or staffing. No demand uplift is assumed.';
  }
- return sector==='restaurant'?'Consider a timed meal offer or takeaway campaign; confirm capacity and opening hours.':sector==='grocery'?'Consider a relevant product bundle and check stock and opening hours.':sector==='barber'?'Consider appointment reminders and promote available slots.':'Consider a relevant offer and communicate opening hours.';
+ return sector==='restaurant'?'Consider a timed meal offer or takeaway campaign; confirm capacity and opening hours.':sector==='grocery'?'Consider a relevant product bundle and check stock and opening hours.':sector==='barber'?'Consider appointment reminders and promote available slots.':sector==='clothing'?'Showcase a relevant collection or seasonal offer; confirm stock and opening hours.':'Consider a relevant offer and communicate opening hours.';
 }
 export function safePublicWebsite(value:string){
  try{const u=new URL(value);if(!['https:','http:'].includes(u.protocol)||u.username||u.password||u.port||u.search||u.hash||!u.hostname.includes('.')||/^\d|^\[/.test(u.hostname)||/\.(local|internal|localhost|test|invalid|onion|example)$/i.test(u.hostname))return null;return u.href;}catch{return null;}
