@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState,type ReactNode} from 'react';
-import {House,Radar,PlusCircle,Folder,UserRound} from 'lucide-react';
+import {House,Radar,PlusCircle,Folder,UserRound,ChevronRight} from 'lucide-react';
 import {MODULES,type ModuleId} from '@/lib/pilot/config';
 export function goTo(page:string){if(window.location.hash!==`#${page}`)window.location.hash=page;else window.scrollTo({top:0,behavior:'auto'});}
 const label:Partial<Record<ModuleId,string>>={signals:'Opportunities',local:'Local calendar',rivals:'Rival Watch',visibility:'Be discovered',reputation:'Customer reviews',sales:'Sales & Till',campaigns:'Create',team:'Calon Team',collabs:'Calon Collabs',ask:'Ask Calon'};
