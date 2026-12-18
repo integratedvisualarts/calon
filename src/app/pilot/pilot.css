@@ -200,3 +200,10 @@ body:has(.pilot-release){background:#080c18;color:#f5efe4}
 .pilot-release .pilot-dictation-mic:disabled,.pilot-release .pilot-ask-dock button:disabled{opacity:.45;cursor:not-allowed}
 .pilot:has(.pilot-release){padding-bottom:128px}
 @media(max-width:800px){.pilot:has(.pilot-release){padding-bottom:calc(178px + env(safe-area-inset-bottom,0px))}.pilot-release .pilot-chat-composer textarea{min-width:64px}.pilot-release .pilot-ask-dock>div{min-width:70px}}
+
+/* Founder-only destructive action stays collapsed until deliberately opened. */
+.pilot .pilot-delete-business{border:1px solid #ae766f;border-radius:12px;padding:14px 18px}
+.pilot .pilot-delete-business summary{cursor:pointer;color:#ffc9bf;font-weight:600}
+.pilot .pilot-delete-business p{margin:12px 0;color:#f5efe3}
+.pilot .pilot-delete-business form .pilot-delete-button{background:#8b3734;color:#fff;border:1px solid #d28d85}
+.pilot .pilot-delete-business form .pilot-delete-button:hover{background:#a34843}
