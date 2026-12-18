@@ -51,6 +51,13 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: security,
       },
+      {
+        // Only the signed-in pilot dashboard can request its own microphone.
+        source: "/pilot",
+        headers: [
+          { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=(), payment=()" },
+        ],
+      },
     ];
   },
 };

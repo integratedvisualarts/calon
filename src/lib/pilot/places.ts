@@ -2,6 +2,7 @@ export type Place={
  id:string;displayName?:{text:string};formattedAddress?:string;googleMapsUri?:string;
  rating?:number;userRatingCount?:number;location?:{latitude:number;longitude:number};
  attributions?:{provider?:string;providerUri?:string}[];
+ reviewSummary?:{text?:{text?:string};disclosureText?:{text?:string};flagContentUri?:string;reviewsUri?:string};
  reviews?:{authorAttribution?:{displayName?:string;uri?:string;photoUri?:string};rating?:number;originalText?:{text:string};relativePublishTimeDescription?:string;googleMapsUri?:string}[];
 };
 export function validPlace(id:unknown):id is string{

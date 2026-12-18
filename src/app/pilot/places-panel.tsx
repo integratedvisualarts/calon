@@ -9,6 +9,12 @@ import {loadDocs} from './workspace-suite';
 function Source({url,children}:{url?:string;children:ReactNode}){
  return url?.startsWith('https://')?<a href={url} target="_blank" rel="noopener noreferrer">{children}</a>:<>{children}</>;
 }
+function ReviewSummary({s}:{s:Place['reviewSummary']}){
+ if(!s?.text?.text||!s.disclosureText?.text||!s.reviewsUri?.startsWith('https://')||!s.flagContentUri?.startsWith('https://'))return null;
+ return <div className="cx-google" translate="no"><strong>Review summary</strong><p>{s.text.text}</p>
+ <div>{s.disclosureText.text}</div><Source url="https://support.google.com/local-listings/answer/9851099">About this summary</Source> · <Source url={s.reviewsUri}>See reviews</Source>
+ <div>For a correction or removal under applicable law, use <Source url={s.flagContentUri}>Report summary</Source>.</div></div>;
+}
 export function PlacesPanel({business:b,mode}:{business:Business;mode:'founder'|'rivals'|'reviews'}){
  const router=useRouter();
  const [miles,setMiles]=useState(1);
@@ -68,6 +74,7 @@ export function PlacesPanel({business:b,mode}:{business:Business;mode:'founder'|
     {founder?<button type="button" disabled={busy||linked===p.id||!p.formattedAddress} onClick={()=>{
      if(window.confirm('Link '+b.name+' to '+p.displayName?.text+' at '+p.formattedAddress+'?'))void request('link',{id:p.id});
     }}>{linked===p.id?'Linked':'Link this listing'}</button>:<p>{p.rating==null?'No rating available':p.rating+' / 5'}{p.userRatingCount!=null?' · '+p.userRatingCount+' ratings':''}</p>}
+    {mode==='reviews'&&<ReviewSummary s={p.reviewSummary}/>}
     {mode==='reviews'&&!p.reviews?.length&&<p>No review sample available.</p>}
     {p.reviews?.slice(0,5).map((r,i)=><details key={i}><summary>
      {r.authorAttribution?.photoUri?.startsWith('https://')&&<img alt="" src={r.authorAttribution.photoUri} width={26} height={26} loading="lazy" referrerPolicy="no-referrer"/>} {r.authorAttribution?.displayName||'Reviewer'} · {r.rating} / 5 · {r.relativePublishTimeDescription}</summary>

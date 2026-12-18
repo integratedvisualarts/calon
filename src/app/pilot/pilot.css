@@ -171,3 +171,32 @@ body:has(.pilot-release){background:#080c18;color:#f5efe4}
 .pilot-places .places-results a{color:#174ea6;text-decoration:underline}
 .pilot-places .places-credit{font:500 14px/20px system-ui,sans-serif;white-space:nowrap;color:#5f6368;letter-spacing:normal;text-transform:none}
 .pilot-places article{margin-top:10px;border-top:1px solid #ddd;padding-top:10px}
+
+.cx-block,.cx-import{box-sizing:border-box;max-width:100%;min-width:0;margin:14px 0;padding:18px;border:1px solid #8398ab66;border-radius:16px;overflow-wrap:anywhere}
+.cx-block{background:#152438;color:#f8f3e7}
+.cx-feedback>.cx-block:first-child{background:linear-gradient(115deg,#133837,#13253b)}
+.cx-block h3,.cx-block p,.cx-block summary{color:#f8f3e7;line-height:1.45;margin:10px 0}
+.cx-block small,.cx-block strong{color:#efd08b;font-weight:600}
+.cx-block button{margin:5px 6px 5px 0;white-space:normal}
+.cx-bar{margin:16px 0}
+.cx-bar>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:#e3ebef}
+.cx-bar strong{white-space:nowrap;font-size:14px}
+.cx-bar>div+div{background:#36465b;height:6px;margin-top:7px;border-radius:6px}
+.cx-bar i{display:block;background:#8cdbbd;height:100%;border-radius:inherit}
+.cx-import summary,.cx-block summary{cursor:pointer;font-weight:600}
+.cx-import fieldset{min-width:0;padding:0;margin:12px 0;border:0}
+.cx-import label{display:block;margin:14px 0}
+.cx-import input:not([type=checkbox]),.cx-import textarea{width:100%;box-sizing:border-box;max-width:100%;margin-top:6px;font-size:16px}
+.cx-import button{margin:6px 6px 6px 0}
+.pilot-places .places-results .cx-google,.pilot-places .places-results .cx-google strong{background:#fff;color:#202124;line-height:1.5}
+.pilot-places .places-results .cx-google{border-top:1px solid #dedede;padding:12px 0;font-size:15px}
+@media(max-width:480px){.cx-import,.cx-block{padding:12px}}
+
+/* Multilingual voice typing: keep the message editor and send button visible. */
+.pilot-release .pilot-chat-composer,.pilot-release .pilot-ask-dock{flex-wrap:wrap;row-gap:3px!important}
+.pilot-release .pilot-dictation-status{flex:0 0 100%;order:10;min-width:0;color:#b5bfd1;font-size:11px;line-height:1.25;overflow-wrap:anywhere}
+.pilot-release .pilot-chat-composer button.pilot-dictation-mic,.pilot-release .pilot-chat-composer button.pilot-dictation-cancel,.pilot-release .pilot-ask-dock button.pilot-dictation-mic,.pilot-release .pilot-ask-dock button.pilot-dictation-cancel{display:grid;place-items:center;flex:0 0 38px;min-width:38px!important;width:38px!important;min-height:38px!important;padding:0!important;border-radius:50%;border:1px solid #86764f;background:transparent!important;color:#e9ca88!important;margin:0!important}
+.pilot-release .pilot-chat-composer button.pilot-dictation-mic.recording,.pilot-release .pilot-ask-dock button.pilot-dictation-mic.recording{background:#713f43!important;color:#fff!important;border-color:#d99a95!important}
+.pilot-release .pilot-dictation-mic:disabled,.pilot-release .pilot-ask-dock button:disabled{opacity:.45;cursor:not-allowed}
+.pilot:has(.pilot-release){padding-bottom:128px}
+@media(max-width:800px){.pilot:has(.pilot-release){padding-bottom:calc(178px + env(safe-area-inset-bottom,0px))}.pilot-release .pilot-chat-composer textarea{min-width:64px}.pilot-release .pilot-ask-dock>div{min-width:70px}}

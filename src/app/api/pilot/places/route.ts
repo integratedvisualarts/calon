@@ -8,6 +8,7 @@ const fail=(error:string,status=400)=>reply({error},status);
 export const maxDuration=45;
 export async function POST(req:Request){
  if(process.env.CALON_PILOT_MODE!=='1'||req.headers.get('origin')!==new URL(req.url).origin)return fail('Unavailable',403);
+ let actionForLog='';
  try{
   const raw=await req.text();
   if(raw.length>2000)return fail('Invalid input');
@@ -18,7 +19,7 @@ export async function POST(req:Request){
   const {token}=session;
   const b=(await businesses(token)).find(v=>v.id===x.business&&v.active);
   if(!b)return fail('Workspace unavailable.',403);
-  const action=x.action;
+  const action=x.action;actionForLog=action;
   if(!['link','unlink','find','reviews','nearby','rival'].includes(action))return fail('Unknown action.');
   const mod=action==='reviews'?'reputation':action==='nearby'||action==='rival'?'rivals':'founder';
   if(mod==='founder'?!await adminStatus(token):!displayOrder(b).includes(mod))return fail('Access denied.',403);
@@ -56,7 +57,7 @@ export async function POST(req:Request){
   }
   if(!validPlace(own))return fail('Ask the founder to link the business in Google Places first.');
   if(action==='reviews'){
-   const result=await google('details','/'+own,fields+',rating,userRatingCount,reviews');
+   const result=await google('details','/'+own,fields+',rating,userRatingCount,reviews,reviewSummary');
    return reply({places:[result]});
   }
   if(![1,3,5].includes(x.miles)||b.sector==='other')return fail('Choose a supported sector and radius.');
@@ -70,6 +71,7 @@ export async function POST(req:Request){
   if(msg==='quota'||msg==='places-429')return fail('Places request limit reached. Check founder usage and try later.',429);
   if(msg==='places-403')return fail('Google declined access. Check API restrictions and billing.',502);
   if(msg==='places-404')return fail('Listing unavailable. Ask the founder to check the link.',404);
+  if(actionForLog==='link'||actionForLog==='unlink')return fail('Could not save the Google link. Check database constraints and founder permissions.',503);
   return fail('Lookup unavailable. Check the Places migration and provider settings.',503);
  }
 }
