@@ -145,3 +145,29 @@ body:has(.pilot-release){background:#080c18;color:#f5efe4}
 
 /* Visibility: measurement-first, honest unmeasured states. */
 .pilot-vis-dashboard{display:grid;gap:14px;min-width:0}.pilot-vis-panel{background:#151e30;border:1px solid #35415a;border-radius:18px;padding:18px;min-width:0}.pilot-vis-panel h2{font-size:1.25rem;margin:5px 0 12px}.pilot-vis-panel small,.pilot-vis-home-note small{display:block;color:#bac5d7;font-size:.78rem}.pilot-vis-heading,.pilot-vis-footer,.pilot-vis-home-note{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.pilot-vis-tag{font-size:.72rem;border:1px solid #48536a;border-radius:20px;padding:5px 10px;color:#e9ca88}.pilot-vis-scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.pilot-vis-score{text-align:center;display:flex;flex-direction:column;align-items:center;min-width:0;gap:3px;background:#101827;border-radius:12px;padding:8px 3px}.pilot-vis-score svg{width:min(100%,88px);height:auto;display:block;color:#f5efe4}.pilot-vis-score strong{font-size:clamp(.65rem,2.5vw,.82rem);line-height:1.2}.pilot-vis-score small{font-size:.65rem;color:#bac5d7}.pilot-vis-footer button{width:auto;max-width:100%}.pilot-vis-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}.pilot-vis-tabs button{flex:1;width:auto;font-size:.74rem;padding:8px}.pilot-vis-tabs button[aria-pressed=true]{border-color:#e9ca88;color:#e9ca88;background:#272e3c}.pilot-vis-compare{display:grid;grid-template-columns:minmax(0,1fr) minmax(50px,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid #303b50;padding:11px 0}.pilot-vis-compare strong{font-size:.85rem;overflow-wrap:anywhere}.pilot-vis-compare b{font-size:.82rem;white-space:nowrap}.pilot-vis-compare button{grid-column:1/-1;width:auto;justify-self:end;font-size:.72rem;padding:6px 12px}.pilot-vis-bar{height:8px;background:#35415a;border-radius:10px;overflow:hidden}.pilot-vis-bar span{display:block;height:100%;border-radius:10px}.pilot-vis-panel .pilot-tool-panel{padding:0;background:transparent;border:0}.pilot-vis-panel .pilot-insight-tile{margin:8px 0;padding:12px}.pilot-vis-panel summary{cursor:pointer}.pilot-vis-home-note{margin:8px 0}
+/* Community calendar: extends the current navy/gold pilot design. */
+.pilot-community-preview,.pilot-community-list,.pilot-community-detail{display:grid;gap:10px;min-width:0;overflow-wrap:anywhere}
+.pilot-community-preview h2{display:flex;align-items:center;gap:7px;font-size:16px!important}
+.pilot-community-preview h2 svg{flex:none;color:#e9ca88}
+.pilot-release .pilot-community-row{display:grid;grid-template-columns:64px minmax(0,1fr) 17px;gap:10px;align-items:start;text-align:left;width:100%;padding:10px;margin:0;background:#0d1525;color:#f5efe4;border:1px solid #35415a;border-radius:10px;min-width:0;font-weight:400}
+.pilot-community-row:hover,.pilot-community-row:focus-visible{border-color:#e9ca88}
+.pilot-community-date{color:#e9ca88;font-size:12px;line-height:1.35;font-weight:700}
+.pilot-community-copy{display:grid;gap:4px;min-width:0;line-height:1.4;font-size:13px}
+.pilot-community-copy strong{font-size:15px;color:#f5efe4}
+.pilot-community-copy small,.pilot-community-list>small,.pilot-community-detail>small{color:#b5bfd1;font-size:11px}
+.pilot-community-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pilot-community-filters label{min-width:0}
+.pilot-community-list{margin-bottom:20px}
+.pilot-community-detail .pilot-rich-finding{padding:14px}
+.pilot-community-date-pill{font-size:12px;color:#e9ca88}
+@media(max-width:400px){.pilot-community-preview .pilot-rich-heading{align-items:flex-start}.pilot-community-preview h2{font-size:14px!important}.pilot-community-preview .pilot-rich-heading button{white-space:normal;flex-shrink:0;max-width:105px}.pilot-release .pilot-community-row{grid-template-columns:54px minmax(0,1fr) 15px;gap:7px;padding:9px}}
+
+.pilot-places{border:1px solid currentColor;border-radius:16px;padding:16px;margin:12px 0;overflow-wrap:anywhere}
+.pilot-places button,.pilot-places select{max-width:100%;margin:5px 6px 5px 0;white-space:normal}
+.pilot-places select{display:block;padding:8px;color:#133b31;background:#fff;border-radius:8px}
+.pilot-places small,.pilot-places details{display:block;margin-top:10px}
+.pilot-places .places-results{padding:14px;border-radius:12px;background:#fff;color:#202124;margin:10px 0}
+.pilot-places .places-results :is(p,strong,summary,details,article){color:#202124;background:#fff;white-space:pre-wrap}
+.pilot-places .places-results a{color:#174ea6;text-decoration:underline}
+.pilot-places .places-credit{font:500 14px/20px system-ui,sans-serif;white-space:nowrap;color:#5f6368;letter-spacing:normal;text-transform:none}
+.pilot-places article{margin-top:10px;border-top:1px solid #ddd;padding-top:10px}

@@ -8,7 +8,7 @@ export const MODULES = {
 export type ModuleId = keyof typeof MODULES;
 export const DEFAULT_ORDER: ModuleId[] = ['signals','local','rivals','visibility','reputation','campaigns','collabs','team','ask'];
 export const SECTORS = ['restaurant','grocery','barber','clothing','other'] as const;
-export type Business = {id:string; name:string; sector:typeof SECTORS[number]; location:string; website:string; sales_enabled:boolean; active:boolean; dashboard_order:ModuleId[];home_order?:unknown;digital_identity?:DigitalIdentity};
+export type Business = {google_place_id?:string|null;id:string; name:string; sector:typeof SECTORS[number]; location:string; website:string; sales_enabled:boolean; active:boolean; dashboard_order:ModuleId[];home_order?:unknown;digital_identity?:DigitalIdentity};
 export const isUuid = (s:string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 export function parseOrder(value:string, sales:boolean):ModuleId[] {
   const ids = value.split(',').map(x=>x.trim()).filter(Boolean);
