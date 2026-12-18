@@ -1,0 +1,108 @@
+/* Customer mobile experience. Kept separate from founder/admin styles. */
+.pilot{padding-top:max(24px,env(safe-area-inset-top,0px))}
+.pilot:has(.pilot-release){padding-bottom:32px}
+.pilot:has(.pilot-release)>footer{display:none}
+.pilot:has(.pilot-release)>header{padding:14px 0;margin:0;border-color:#303b50}
+.pilot-release .pilot-workspace-content{padding-top:12px}
+.pilot-release .pilot-workspace-bar{flex-wrap:nowrap;gap:10px;padding:0 0 10px;margin:0 0 12px;border-color:#303b50}
+.pilot-release .pilot-workspace-bar .pilot-workspace-identity{display:grid;min-width:0;gap:2px;flex:1}
+.pilot-release .pilot-workspace-identity strong{font-size:13px;color:#f2eddf;line-height:1.25;overflow-wrap:anywhere}
+.pilot-release .pilot-workspace-identity>span:last-child{display:none}
+.pilot-release .pilot-workspace-actions{flex-shrink:0;justify-content:flex-end;gap:8px;margin-left:auto}
+.pilot-release .pilot-workspace-actions>a{font-size:12px}
+.pilot-release .pilot-profile-shortcut{display:flex;align-items:center;gap:6px;font-size:12px;min-height:44px;padding:8px 10px;border-radius:12px}
+.pilot-release .pilot-profile-shortcut svg{flex-shrink:0}
+.pilot-release .pilot-workspace-switch{margin:0 0 12px;gap:6px}
+.pilot-release .pilot-workspace-switch a{min-height:38px;padding:7px 11px}
+.pilot-release .pilot-home-greeting{margin:0 0 12px}
+.pilot-release .pilot-home-greeting p{font-size:13px}
+.pilot-release .pilot-home-greeting small{font-size:10px;letter-spacing:.05em}
+.pilot-release .pilot-profile form{margin:12px 0}
+.pilot-release .pilot-profile form button{justify-self:start}
+
+.pilot .pilot-portal-nav button .pilot-nav-icon{display:grid;place-items:center;flex-shrink:0;width:23px;height:23px}
+.pilot .pilot-portal-nav button.pilot-nav-ask{color:#e9ca88}
+.pilot .pilot-portal-nav button.pilot-nav-ask .pilot-nav-icon{background:#e9ca88;color:#101729;border-radius:12px}
+.pilot .pilot-portal-nav button.pilot-nav-ask[aria-current=page]{background:#202a3e;border-color:#b99c5f}
+.pilot .pilot-portal-nav button.pilot-nav-ask .pilot-nav-icon svg{width:18px;height:18px}
+.pilot .pilot-portal-nav button .pilot-nav-label{white-space:nowrap}
+.pilot-release .pilot-portal-page:not([hidden]),.pilot-release .pilot-portal-modules>.pilot-dedicated{animation:pilot-page-in 150ms ease-out}
+@keyframes pilot-page-in{from{opacity:.75;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+
+/* One input within the page, never a second overlay on top of navigation. */
+.pilot-release form.pilot-home-composer{
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+ background:#1c263b;border:1px solid #a68b56;border-radius:16px;padding:12px;margin:0 0 16px;
+}
+.pilot-home-composer>svg{color:#e9ca88;flex-shrink:0}
+.pilot-home-composer-input{flex:1 1 120px;min-width:0}
+.pilot-release .pilot-home-composer-input label{font-size:12px;font-weight:650;color:#e9ca88;line-height:1.25}
+.pilot-release .pilot-home-composer input{display:block;width:100%;min-width:0;min-height:42px;margin:0;background:transparent;border:0;padding:7px 0;font-size:16px;color:#f5efe4}
+.pilot-release .pilot-home-composer input::placeholder{color:#b3bdce;opacity:1}
+.pilot-release .pilot-home-composer button{flex:0 0 44px;display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border-radius:50%;margin:0;font-size:22px}
+.pilot-release .pilot-home-composer button.pilot-dictation-mic,.pilot-release .pilot-home-composer button.pilot-dictation-cancel{background:transparent;color:#e9ca88;border:1px solid #86764f}
+.pilot-release .pilot-home-composer button.pilot-dictation-mic.recording{background:#713f43;color:#fff;border-color:#d99a95}
+.pilot-release .pilot-home-composer .pilot-dictation-status{font-size:11px;line-height:1.4;color:#b5bfd1}
+.pilot-release .pilot-native-chat .pilot-chat-composer{position:static;bottom:auto;padding:10px;gap:6px}
+.pilot-release .pilot-chat-composer textarea{font-size:16px;min-height:44px;max-height:200px}
+.pilot-release .pilot-chat-composer button.pilot-dictation-mic,.pilot-release .pilot-chat-composer button.pilot-dictation-cancel{flex-basis:44px;min-width:44px!important;min-height:44px!important;width:44px!important}
+.pilot-release .pilot-native-chat .pilot-chat-history{overscroll-behavior-y:contain;min-height:130px;max-height:min(55svh,580px);scrollbar-width:thin}
+.pilot-release .pilot-native-chat .pilot-chat-bubble{overflow-wrap:anywhere}
+.pilot-release .pilot-native-chat .pilot-ask-heading h3{margin:0}
+.pilot-release .pilot-native-chat .pilot-ask-heading button{padding:7px 12px}
+.pilot-release .pilot-native-chat .pilot-chat-welcome{padding:14px 0}
+.pilot-release .pilot-native-chat .pilot-chat-composer button[type=submit]{min-height:44px}
+.pilot-release .pilot-insight-tile{padding:13px;gap:8px;margin:7px 0}
+.pilot-release .pilot-insight-tile h3{line-height:1.3}
+.pilot-release .pilot-insight-tile details{padding:9px 11px}
+.pilot-release .pilot-insight-tile summary{font-size:13px}
+.pilot-release .pilot-home-grid .pilot-home-card{min-height:112px}
+.pilot-loading{display:grid;gap:12px;padding:12px;color:#b5bfd1}
+.pilot-loading-bars{display:grid;gap:7px}
+.pilot-loading-bars i{height:10px;width:92%;border-radius:6px;background:#364158;animation:pilot-loading-pulse 1.5s ease-in-out infinite}
+.pilot-loading-bars i:nth-child(2){width:75%;animation-delay:120ms}
+.pilot-loading-bars i:nth-child(3){width:56%;animation-delay:240ms}
+@keyframes pilot-loading-pulse{50%{opacity:.4}}
+@media(max-width:800px){
+ .pilot:has(.pilot-release){padding:env(safe-area-inset-top,0px) max(14px,env(safe-area-inset-right,0px)) calc(82px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));min-height:100svh}
+ .pilot:has(.pilot-release)>header{padding:10px 0}
+ .pilot:has(.pilot-release) .pilot-brand-art{width:138px}
+ .pilot:has(.pilot-release)>header span{max-width:112px;font-size:10px;line-height:1.4}
+ .pilot-release .pilot-workspace-content{padding-top:9px}
+ .pilot-release .pilot-workspace-bar{margin-bottom:10px;padding-bottom:7px;gap:6px}
+ .pilot-release .pilot-workspace-actions{gap:7px}
+ .pilot-release .pilot-profile-shortcut{min-width:44px;padding:7px;border-radius:10px;justify-content:center}
+ .pilot-release .pilot-profile-shortcut span{display:none}
+ .pilot-release .pilot-workspace-switch{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+ .pilot-release .pilot-workspace-switch a{white-space:nowrap;flex-shrink:0}
+ .pilot .pilot-portal-nav{
+  position:fixed;inset:auto 0 0;z-index:40;display:flex;justify-content:space-evenly;align-items:stretch;gap:2px;
+  background:#0d1524;border-top:1px solid #35415a;padding:4px max(4px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));
+ }
+ .pilot .pilot-portal-nav button{flex:1 1 0;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:63px;padding:3px 1px;border-radius:10px}
+ .pilot .pilot-portal-nav button .pilot-nav-icon{width:34px;height:34px}
+ .pilot .pilot-portal-nav button.pilot-nav-ask .pilot-nav-icon{width:35px;height:35px;border-radius:13px}
+ .pilot .pilot-portal-nav button.pilot-nav-ask .pilot-nav-icon svg{width:20px;height:20px}
+ .pilot .pilot-portal-nav button .pilot-nav-label{font-size:10px;line-height:1.2;letter-spacing:-.02em}
+ .pilot .pilot-portal-shell[data-keyboard=open]>.pilot-portal-nav{display:none}
+ .pilot-release form.pilot-home-composer{padding:10px;gap:7px}
+ .pilot-release .pilot-home-composer>svg{width:20px}
+ .pilot-release .pilot-home-composer-input{flex-basis:102px}
+ .pilot-release .pilot-native-chat .pilot-chat-history{max-height:46svh}
+ .pilot-release input:not([type=checkbox]):not([type=radio]):not([type=file]),.pilot-release textarea,.pilot-release select{font-size:16px}
+ .pilot-release .pilot-home-grid .pilot-home-card{min-height:108px;padding:11px}
+ .pilot-release .pilot-home-grid .pilot-home-card strong{font-size:19px}
+ .pilot-release .pilot-module,.pilot-release .pilot-profile{padding:13px}
+ .pilot-release .pilot-module h1{font-size:25px}
+ .pilot-release .pilot-home-card,.pilot-release .pilot-rich-card{padding:12px!important}
+ .pilot-release .pilot-action-carousel h2{font-size:17px}
+ .pilot-release .pilot-swipe-controls button{min-height:44px;padding:6px 12px}
+}
+@media(max-width:355px){
+ .pilot .pilot-portal-nav button .pilot-nav-label{font-size:9px}
+ .pilot-release .pilot-home-composer>svg{display:none}
+ .pilot-release .pilot-workspace-actions>a{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .pilot-release .pilot-portal-page,.pilot-release .pilot-portal-modules>.pilot-dedicated,.pilot-loading-bars i{animation:none!important}
+}

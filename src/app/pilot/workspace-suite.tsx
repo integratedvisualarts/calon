@@ -5,6 +5,7 @@ import {createContext,useContext,useEffect,useState,useRef,type ReactNode} from 
 import type {Business,ModuleId} from '@/lib/pilot/config';
 import type {LocalFeed} from '@/lib/pilot/pilot-tools';
 import {goTo} from './portal-nav';
+import {createInFlightRequests} from '@/lib/pilot/inflight';
 import {Image as ImageIcon,Mail,MessageSquare,FileText,Printer,ArrowRight,Users,Video} from 'lucide-react';
 import {ReadableText} from './readable-text';
 import type {Signal} from '@/lib/pilot/signals';
@@ -13,8 +14,21 @@ import {historyOrder,type ArtVersion,type ArtVersionData} from '@/lib/pilot/crea
 import {LOGO_POSITIONS,placementScore,luminance} from '@/lib/pilot/logo-layout';
 import {artSize,logoCorner,type ArtMode,type ArtSize,type LogoCorner} from '@/lib/pilot/creative-direction';
 import {parseDailyCSV,poundsToPence,salesRow,type DocKind,type WorkspaceDoc,type ResearchReport,type ResearchSection,type ResearchFinding,type Rival,type SalesRow} from '@/lib/pilot/workspace-docs';
-export async function workspaceCall(business:string,action:string,extra:Record<string,unknown>={}){const r=await fetch('/api/pilot/workspace',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({business_id:business,action,...extra})});const d=await r.json();if(!r.ok)throw Error(d.error||'Workspace request failed');return d;}
-export async function loadDocs(business:string,kind:DocKind,slot?:string):Promise<WorkspaceDoc[]>{const q=new URLSearchParams({business_id:business,kind});if(slot)q.set('slot',slot);const r=await fetch('/api/pilot/workspace?'+q,{cache:'no-store'});const d=await r.json();if(!r.ok)throw Error(d.error||'Could not load records');return d.docs;}
+const docReads=createInFlightRequests<WorkspaceDoc[]>();
+export async function workspaceCall(business:string,action:string,extra:Record<string,unknown>={}){
+ const r=await fetch('/api/pilot/workspace',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({business_id:business,action,...extra})});
+ const d=await r.json();if(!r.ok)throw Error(d.error||'Workspace request failed');
+ docReads.clear();return d;
+}
+export function loadDocs(business:string,kind:DocKind,slot?:string):Promise<WorkspaceDoc[]>{
+ const q=new URLSearchParams({business_id:business,kind});if(slot)q.set('slot',slot);
+ const url='/api/pilot/workspace?'+q;
+ return docReads.get(url,async()=>{
+  const r=await fetch(url,{cache:'no-store'});const d=await r.json();
+  if(!r.ok)throw Error(d.error||'Could not load records');
+  return d.docs as WorkspaceDoc[];
+ });
+}
 const err=(e:unknown)=>e instanceof Error?e.message:'Request failed';
 const money=(p:number)=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(p/100);
 const get=(v:unknown)=>typeof v==='string'?v:'';
